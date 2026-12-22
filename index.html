@@ -39,6 +39,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ft.ul{display:flex;align-items:center;justify-content:center;background:var(--soft);font-size:12px;font-weight:700;color:var(--mut);cursor:pointer}
 .testbar.warn{background:#fff3cd;color:#5c4400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* iPhone: pole datumu jinak přeteče přes okraj karty */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+input[type=date]::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
 </style>
 </head>
 <body>
