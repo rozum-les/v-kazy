@@ -1,0 +1,31 @@
+/* Výkazy ROZUM – aplikace uložená v telefonu, aby se otevřela i bez signálu.
+   Při každé změně aplikace zvyš VERZE, telefony si pak stáhnou novou verzi. */
+const VERZE = 'vykazy-2026-12-22a';
+const SOUBORY = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERZE).then(c => c.addAll(SOUBORY)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERZE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const r = e.request;
+  if (r.method !== 'GET') return;                       // zápisy jdou vždy přímo na server
+  const u = new URL(r.url);
+  if (u.origin === location.origin) {
+    // aplikace: nejdřív zkusit novou verzi ze sítě, bez signálu uložená
+    e.respondWith(fetch(r).then(res => {
+      if (res.ok) { const k = res.clone(); caches.open(VERZE).then(c => c.put(r, k)); }
+      return res;
+    }).catch(() => caches.match(r, { ignoreSearch: true }).then(x => x || caches.match('index.html'))));
+    return;
+  }
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.match(r).then(x => x || fetch(r).then(res => {
+      const k = res.clone(); caches.open(VERZE).then(c => c.put(r, k)); return res;
+    })));
+  }
+});
