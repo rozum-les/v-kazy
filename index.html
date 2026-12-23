@@ -176,7 +176,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <div class="row" id="vsCasy"></div>
         <label class="l">Přestávka</label><div class="chips" id="vsPrest"></div>
         <div class="sum"><span>Nasazení</span><span id="vsH">–</span></div>
-        <div class="row"><div><label class="l" for="vsMth">MTH na konci dne</label><input type="number" inputmode="decimal" id="vsMth" step="1"></div><div><label class="l" for="vsKm">Km na konci dne</label><input type="number" inputmode="decimal" id="vsKm" step="1"></div></div>
+        <div class="row" id="mthRow"><div><label class="l" for="vsMth">MTH na konci dne</label><input type="number" inputmode="decimal" id="vsMth" step="1"></div><div><label class="l" for="vsKm">Km na konci dne</label><input type="number" inputmode="decimal" id="vsKm" step="1"></div></div>
         <div class="hint" id="mthInfo"></div>
       </div>
       <div class="card">
@@ -344,7 +344,10 @@ const LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMj
 let LIDE=[];
 let STROJE=[];
 let VS_STROJE=[];
-const JEDN=['prm','ks','m³','m²'];
+/* jednotky výkonu posílá skript (hod., prm, ks, m³, m²); starší skript bez „hod.“ je neposílá */
+let JEDN=['prm','ks','m³','m²'];
+/* pila apod.: stroj s předvolenou jednotkou „hod.“ nemá MTH ani km */
+const bezMth=()=>PREDVOLBA[S.vsStroj]==='hod.';
 let PREDVOLBA={};
 /* klienti a zakázky – z listů Klienti a Zakázky v nastavení (každou noc z Notionu) */
 let KLI=[],ZDROJE=[];
@@ -509,7 +512,7 @@ function prepocet(){
     for(const[f,id,t]of[['mth','vsMth','MTH'],['km','vsKm','Km']]){const p=predMth(S.vsStroj,d,f),v=$(id).value;if(!p)continue;const roz=v===''?null:+v-p.mth;
       c.push(`${t} předtím ${cz(p.mth)} (${+p.d.slice(8)}. ${+p.d.slice(5,7)}.)`+(roz==null?'':` → dnes ${cz(roz)}`));
       if(roz!=null&&roz<0)w=w||`${t} je nižší než předchozí!`;else if(f==='mth'&&roz>16)w=w||'Víc než 16 mth za den, zkontroluj.'}
-    const nic=$('vsMth').value===''&&$('vsKm').value==='';
+    const nic=!bezMth()&&$('vsMth').value===''&&$('vsKm').value==='';$('mthRow').classList.toggle('hide',bezMth()&&$('vsMth').value===''&&$('vsKm').value==='');
     e.className='hint'+(w?' warn':'');e.textContent=[nic?'Vyplň aspoň jedno – stroj MTH, auto km.':'',c.join(' · '),w].filter(Boolean).join(' ')}
   if(S.k==='ST'){stInfo();return}
   const k=S.k==='VP'?S.kdo+'|'+d:S.vsStroj+'|'+d,ex=(S.k==='VP'?DB.vp:DB.vs)[k];
@@ -602,9 +605,9 @@ function stavFormu(){const d=$('datum').value,chybi=[];let chyba=null;const e=t=
   if(S.k==='VP'){if(!$('vpOd').value)e('Vyplň čas od.');if(!$('vpZak').value.trim()&&!$('vpPopis').value.trim())e('Napiš zakázku nebo popis.');
     if(!$('vpDo').value)chybi.push('čas do');else if(hod($('vpOd').value,$('vpDo').value)>18)e('Víc než 18 hodin? Zkontroluj časy.')}
   else{if(!$('vsOd').value)e('Vyplň čas od.');if(!$('vsZak').value.trim()&&!$('vsPopis').value.trim())e('Napiš zakázku nebo popis.');
-    for(const b of S.bloky){if(b.mn!==''&&!b.mj)e('U výkonu vyber jednotku (prm, ks, m³, m²).')}
+    for(const b of S.bloky){if(b.mn!==''&&!b.mj)e('U výkonu vyber jednotku ('+JEDN.join(', ')+').')}
     if(!$('vsDo').value)chybi.push('čas do');
-    if($('vsMth').value===''&&$('vsKm').value==='')chybi.push('MTH nebo km');
+    if(!bezMth()&&$('vsMth').value===''&&$('vsKm').value==='')chybi.push('MTH nebo km');
     for(const[f,id,t]of[['mth','vsMth','MTH'],['km','vsKm','Km']]){if($(id).value==='')continue;const p=predMth(S.vsStroj,d,f);if(p&&+$(id).value<p.mth)e(t+' je nižší než předchozí stav.')}}
   return{chyba,chybi}}
 /* rozpracovaný (neuzavřený) den tohoto člověka */
@@ -612,7 +615,7 @@ function otevrenyDen(tab){
   if(tab==='vp'){const k=Object.keys(DB.vp).filter(k=>k.startsWith(S.kdo+'|')&&DB.vp[k].roz).sort()[0];return k?{tab,d:k.split('|')[1]}:null}
   const k=Object.keys(DB.vs).filter(k=>DB.vs[k].roz&&DB.vs[k].kdo===S.kdo).sort((a,b)=>a.split('|')[1].localeCompare(b.split('|')[1]))[0];
   return k?{tab,d:k.split('|')[1],stroj:k.split('|')[0]}:null}
-function blokDen(o){modal(`<h3>Nemáš uzavřený ${dTxt(o.d)}</h3><p>${o.tab==='vp'?'Výkaz práce':'Výkaz stroje '+esc(o.stroj)} z ${dTxt(o.d)} je rozpracovaný. Nejdřív ho dokonči – doplň ${o.tab==='vp'?'čas do':'čas do a MTH nebo km'} – a pak můžeš začít další den.</p><div class="mbtn"><button type="button" data-x>Zavřít</button><button type="button" class="pri" id="jdiDen">Přejít na ${dTxt(o.d)}</button></div>`);
+function blokDen(o){modal(`<h3>Nemáš uzavřený ${dTxt(o.d)}</h3><p>${o.tab==='vp'?'Výkaz práce':'Výkaz stroje '+esc(o.stroj)} z ${dTxt(o.d)} je rozpracovaný. Nejdřív ho dokonči – doplň ${o.tab==='vp'?'čas do':PREDVOLBA[o.stroj]==='hod.'?'čas do':'čas do a MTH nebo km'} – a pak můžeš začít další den.</p><div class="mbtn"><button type="button" data-x>Zavřít</button><button type="button" class="pri" id="jdiDen">Přejít na ${dTxt(o.d)}</button></div>`);
   $('jdiDen').onclick=()=>{zavri();jdiNaDen(o)}}
 function jdiNaDen(o){S.k=o.tab==='vp'?'VP':'VS';if(o.stroj)S.vsStroj=o.stroj;$('datum').value=o.d;DATUM0=o.d;$('ask').style.display='none';nacti();kresli();window.scrollTo(0,0)}
 function otevriRozpracovany(){const o=otevrenyDen('vs')||otevrenyDen('vp');if(o&&o.d!==$('datum').value){jdiNaDen(o);toast(`Máš rozpracovaný ${dTxt(o.d)} – pokračuj v něm.`,'',4500)}}
@@ -666,7 +669,7 @@ function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)){$('v-tvs').innerHTML='<p cl
   $('v-tvs').innerHTML=lista(`Výkaz stroje po dnech, jak je zapsaný v Google tabulce stroje (zapisují do něj všichni, kdo na stroji jezdí).`,
      `<select id="vsSel" aria-label="Stroj">${VS_STROJE.map(v=>{const[val,t]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}"${val===stroj?' selected':''}>${esc(t)}</option>`}).join('')}</select>`)+
    `<div class="paper"><table class="ns wide" style="min-width:1650px">
-   <thead><tr><th rowspan="2">Den</th><th rowspan="2">Klient</th><th rowspan="2">Zakázka/popis práce</th><th rowspan="2">Od</th><th rowspan="2">Do</th><th rowspan="2">Přestávka</th><th rowspan="2">Nasazení</th><th rowspan="2">MTH</th><th rowspan="2">Km</th><th rowspan="2">Tankování</th><th colspan="3">Údržba/oprava</th><th rowspan="2" class="nove">Fotky</th><th colspan="6" class="nove">Výkon</th></tr>
+   <thead><tr><th rowspan="2">Den</th><th rowspan="2">Klient</th><th rowspan="2">Zakázka/popis práce</th><th rowspan="2">Od</th><th rowspan="2">Do</th><th rowspan="2">Přestávka</th><th rowspan="2">Nasazení</th><th rowspan="2">MTH</th><th rowspan="2">Km</th><th rowspan="2">Tankování</th><th colspan="3">Údržba/oprava</th><th rowspan="2" class="nove">Fotky</th><th colspan="${J.length+2}" class="nove">Výkon</th></tr>
    <tr><th>Předmět</th><th>Od</th><th>Do</th>${J.map(j=>`<th class="nove">${j}</th>`).join('')}<th class="nove">Zdroj</th><th class="nove">Poznámka k výkonu</th></tr></thead><tbody>${rows}
    <tr class="vcel"><td></td><td></td><td>CELKEM</td><td></td><td></td><td></td><td class="nw">${cz(sh)} hod</td><td class="nw">${m1!=null?cz(m2-m1):''}</td><td class="nw">${k1!=null?cz(k2-k1):''}</td><td class="nw">${cz(st)} l</td><td></td><td></td><td></td><td></td>${J.map(j=>`<td class="nw">${tot[j]?cz(tot[j]):''}</td>`).join('')}<td></td><td></td></tr></tbody></table></div>
    <p class="legend">Barvy jako v Numbers:<i style="background:#fefc7e"></i>víkend<i style="background:#76d6ff"></i>MTH a km první a poslední den<i style="background:#d5d5d5"></i>CELKEM<i style="background:#c4c4c4"></i>přidané sloupce.</p>`;
@@ -870,7 +873,7 @@ async function start(){
     JA=d.ja;if(!JA0)JA0=JA.j;S.kdo=JA.j;
     STROJE=d.stroje.map(x=>x.s===x.n?x.s:[x.s,x.n]);VS_STROJE=d.stroje.filter(x=>x.vs).map(x=>x.s===x.n?x.s:[x.s,x.n]);
     PREDVOLBA={};d.stroje.forEach(x=>{if(x.mj)PREDVOLBA[x.s]=x.mj});
-    ZAK=d.zakazky||[];KLI=d.klienti||[];ZDROJE=d.zdroje||[];DRIVE=d.drive||DRIVE;
+    ZAK=d.zakazky||[];KLI=d.klienti||[];ZDROJE=d.zdroje||[];if(Array.isArray(d.jednotky)&&d.jednotky.length)JEDN=d.jednotky;DRIVE=d.drive||DRIVE;
     DB={vp:{},vs:d.vs||{},st:{open:{},archiv:d.st.archiv||[]}};NACTENO.clear();
     Object.keys(d.vp||{}).forEach(k=>DB.vp[S.kdo+'|'+k]=d.vp[k]);(d.nactenoVP||[]).forEach(m=>NACTENO.add('vp|'+m));(d.nacteno||[]).forEach(k=>NACTENO.add(k));
     const list=(d.st.otevrene||[]).slice();DIRTY.clear();
