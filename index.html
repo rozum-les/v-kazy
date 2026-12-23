@@ -82,6 +82,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .fotky .ft.pdf b{font:800 15px Archivo,sans-serif;color:#d0021b}
 .flink{color:#d0021b;text-decoration:underline;cursor:pointer;white-space:nowrap}
 .hint{font-size:13px;color:var(--mut);margin-top:6px}
+.hint.plny{background:#fff3cd;color:#5c4400;border:2px solid #f0b400;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}.hint.plny small{display:block;font-size:13px;font-weight:500;margin-top:2px}
+#denT{font-weight:600}#denT.jiny{color:var(--err)}
 .hint.warn{color:var(--err);font-weight:600}
 .sum{display:flex;justify-content:space-between;align-items:baseline;font:800 20px Archivo,sans-serif;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .cell{margin-top:12px;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px}
@@ -144,7 +146,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
     <div class="seg"><button type="button" class="vp on" data-k="VP">Výkaz práce</button><button type="button" class="vs" data-k="VS">Výkaz stroje</button><button type="button" class="st" data-k="ST">Stazka</button></div>
     <div class="ask" id="ask"></div>
     <div class="card">
-      <label class="l" for="datum">Datum</label><input type="date" id="datum">
+      <label class="l" for="datum">Datum <span id="denT"></span></label><input type="date" id="datum">
       <div class="hint" id="dnInfo"></div>
     </div>
 
@@ -194,7 +196,6 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
       </div>
     </div>
     <div id="fST" class="hide">
-      <button type="button" class="drvcard" id="stDrv"></button>
       <div class="card" id="stSeznam"></div>
       <div class="card" id="stHead">
         <h3>Údaje stazky</h3>
@@ -227,6 +228,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <div class="row"><div><label class="l" for="stVyk">Výkon</label><input id="stVyk" type="number" inputmode="decimal"></div><div><label class="l" for="stSazba">Sazba Kč (nepovinné)</label><input id="stSazba" type="number" inputmode="decimal"></div></div>
         <div class="hint" id="stVykH"></div>
       </div>
+      <button type="button" class="drvcard" id="stDrv"></button>
     </div>
   </section>
 
@@ -509,7 +511,13 @@ $('bloky').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.closest('[data-mj]')){const i=+t.closest('.blok').dataset.i;S.bloky[i].mj=S.bloky[i].mj===t.dataset.v?'':t.dataset.v;if(i===0&&S.bloky[0].mj){MJ[S.vsStroj]=S.bloky[0].mj;ulozMJ()}kresliBloky()}});
 $('pridat').onclick=()=>{sberBloky();S.bloky.push(novyBlok(S.bloky[S.bloky.length-1]));kresliBloky();
   const i=S.bloky.length-1;setTimeout(()=>{const z=$('m'+i);z.scrollIntoView({block:'center'});z.focus()},50)};
-function prepocet(){obnovKZ();
+const DNY=['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
+function ukazDen(){const d=$('datum').value,e=$('denT');if(!d){e.textContent='';return}const n=d===dnes()?'dnes':d===posun(-1)?'včera':'';
+  e.textContent='– '+DNY[new Date(d+'T12:00').getDay()]+(n?' ('+n+')':'');e.className=n==='dnes'?'':'jiny'}
+/* opravdu vyplněný den (jen konečný stav MTH v posledním dni měsíce se nepočítá) */
+const plnyDen=r=>!!(r&&(r.od||r.do||r.zak||r.popis||r.udr||(r.vykony&&r.vykony.length)));
+const popisDne=r=>[spoj(r.zak,r.popis),r.od?r.od+'–'+(r.do||'?'):''].filter(Boolean).join(' · ')||'bez popisu';
+function prepocet(){obnovKZ();ukazDen();
   const h1=hod($('vpOd').value,$('vpDo').value);$('vpH').textContent=h1==null?'–':cz(h1)+' hod';
   const h2=hod($('vsOd').value,$('vsDo').value,S.prest);$('vsH').textContent=h2==null?'–':cz(h2)+' hod';
   const d=$('datum').value;{const e=$('mthInfo'),c=[];let w='';
@@ -523,7 +531,8 @@ function prepocet(){obnovKZ();
   const st=stavFormu(),o=otevrenyDen(S.k==='VP'?'vp':'vs'),di=$('dnInfo');di.className='hint';
   if(o&&o.d!==d){di.className='hint warn';di.textContent=`Den ${dTxt(o.d)} není uzavřený. Před zápisem dalšího dne ho dokončete.`}
   else if(ex&&ex.roz)di.textContent=st.chybi.length?`Rozpracovaný den. Pro uzavření doplňte ${st.chybi.join(' a ')}.`:'Rozpracovaný den. Všechny údaje jsou vyplněné, uložením se uzavře.';
-  else di.textContent=ex?'Tento den je už vyplněný. Uložením se zápis přepíše.':st.chybi.length?`Bez zápisu. Dokud chybí ${st.chybi.join(' a ')}, uloží se den jako rozpracovaný.`:'Bez zápisu.';
+  else if(plnyDen(ex)){di.className='hint plny';di.innerHTML=`Den ${dTxt(d)} už je vyplněný<small>${esc(popisDne(ex))}</small>`}
+  else di.textContent=st.chybi.length?`Bez zápisu. Dokud chybí ${st.chybi.join(' a ')}, uloží se den jako rozpracovaný.`:'Bez zápisu.';
   $('ulozit').textContent=st.chybi.length?'Uložit rozpracované':ex&&ex.roz?'Uložit a uzavřít den':ex?'Uložit změny':'Uložit den'}
 function predMth(stroj,d,f='mth'){let b=null;for(const k in DB.vs){const[s,dd]=k.split('|');const r=DB.vs[k];if(s===stroj&&dd<d&&r[f]!==''&&r[f]!=null&&(!b||dd>b.d))b={d:dd,mth:+r[f]}}return b}
 ['vpPopis','vpPozn','vsMth','vsKm','vpZak','vsZak'].forEach(i=>$(i).addEventListener('input',prepocet));
@@ -619,12 +628,36 @@ function otevrenyDen(tab){
   if(tab==='vp'){const k=Object.keys(DB.vp).filter(k=>k.startsWith(S.kdo+'|')&&DB.vp[k].roz).sort()[0];return k?{tab,d:k.split('|')[1]}:null}
   const k=Object.keys(DB.vs).filter(k=>DB.vs[k].roz&&DB.vs[k].kdo===S.kdo).sort((a,b)=>a.split('|')[1].localeCompare(b.split('|')[1]))[0];
   return k?{tab,d:k.split('|')[1],stroj:k.split('|')[0]}:null}
+/* přepsání už vyplněného dne se vždy potvrzuje */
+function potvrdPrepis(ex,d){const vp=S.k==='VP',n=vp?{zak:$('vpZak').value.trim(),popis:$('vpPopis').value.trim(),od:$('vpOd').value,do:$('vpDo').value}:{zak:$('vsZak').value.trim(),popis:$('vsPopis').value.trim(),od:$('vsOd').value,do:$('vsDo').value};
+  return new Promise(res=>{modal(`<h3>Přepsat den ${dTxt(d)}?</h3><p>${vp?'Výkaz práce':'Výkaz stroje '+esc(S.vsStroj)} – ${DNY[new Date(d+'T12:00').getDay()]} ${dTxt(d)} už je vyplněný. Zkontrolujte datum.</p><p><b>Původní zápis</b><br>${esc(popisDne(ex))}</p><p><b>Nový zápis</b><br>${esc(popisDne(n))}</p><div class="mbtn"><button type="button" id="ppNe">Zrušit</button><button type="button" class="red" id="ppAno">Přepsat</button></div>`);
+    ZAVRENO=()=>res(false);$('ppAno').onclick=()=>{ZAVRENO=null;zavri();res(true)};$('ppNe').onclick=()=>zavri()})}
+/* před prvním zápisem v novém měsíci se potvrdí konečný stav MTH / km minulého měsíce (zapíše se do posledního dne = modré buňky) */
+function potvrdMesic(d){const st=S.vsStroj;if(bezMth())return Promise.resolve(true);
+  const pm=predYM(d.slice(0,7)),posl=pm+'-'+pad(new Date(+pm.slice(0,4),+pm.slice(5),0).getDate()),kl=st+'|'+posl,rec=DB.vs[kl],ma=x=>x!==''&&x!=null;
+  if(rec&&(ma(rec.mth)||ma(rec.km)))return Promise.resolve(true);
+  const z=[['mth','MTH','vsMth'],['km','Km','vsKm']].map(([f,t,id])=>({f,t,id,p:predMth(st,pm+'-32',f)})).filter(x=>x.p&&x.p.d.startsWith(pm));
+  if(!z.length)return Promise.resolve(true);
+  const mes=MES[+pm.slice(5)-1].toLowerCase()+' '+pm.slice(0,4);
+  return new Promise(res=>{modal(`<h3>Konečný stav – ${esc(mes)}</h3><p>Stroj ${esc(st)}: před prvním zápisem v novém měsíci potvrďte konečný stav minulého měsíce.</p>${z.map(x=>`<label class="l" for="km_${x.f}">${x.t} na konci měsíce</label><input id="km_${x.f}" type="number" inputmode="decimal" value="${x.p.mth}"><div class="hint">Poslední zápis ${cz(x.p.mth)} (${dTxt(x.p.d)})</div>`).join('')}<div class="mbtn"><button type="button" id="kmNe">Zrušit</button><button type="button" class="pri" id="kmAno">Potvrdit</button></div>`);
+    ZAVRENO=()=>res(false);$('kmNe').onclick=()=>zavri();
+    $('kmAno').onclick=async()=>{const h={mth:'',km:''};
+      for(const x of z){const v=num($('km_'+x.f).value),n=$(x.id).value;if(v==='')return toast('Vyplňte '+x.t+'.','err');if(v<x.p.mth)return toast(`${x.t}: stav nemůže být nižší než poslední zápis ${cz(x.p.mth)}.`,'err',4000);if(n!==''&&v>+n)return toast(`${x.t}: stav je vyšší než dnešní zápis ${cz(+n)}.`,'err',4000);h[x.f]=v}
+      const p={akce:'mthKonec',tab:'vs',klic:kl,popis:'Konečný stav '+st+' – '+mes,data:{stroj:st,ym:pm,...h,jako:JAKO}};$('kmAno').disabled=true;
+      try{DB.vs[kl]=await api(p.akce,p.data)}
+      catch(e){if(e.sit){DB.vs[kl]=Object.assign({kli:'',zak:'',popis:'',od:'',do:'',prest:0,tank:'',udr:'',uod:'',udo:'',pozn:'',kdo:'',foto:[],vykony:[]},rec||{},h,{ceka:true});FRONTA.push(p);ulozFrontu()}
+        else if(!/Neznámá akce/.test(e.message)){$('kmAno').disabled=false;return toast(e.message,'err',6000)}}
+      ZAVRENO=null;zavri();res(true)}})}
 function blokDen(o){modal(`<h3>Neuzavřený den ${dTxt(o.d)}</h3><p>${o.tab==='vp'?'Výkaz práce':'Výkaz stroje '+esc(o.stroj)} z ${dTxt(o.d)} je rozpracovaný. Před zápisem dalšího dne doplňte ${o.tab==='vp'?'čas do':PREDVOLBA[o.stroj]==='hod.'?'čas do':'čas do a MTH nebo km'}.</p><div class="mbtn"><button type="button" data-x>Zavřít</button><button type="button" class="pri" id="jdiDen">Přejít na ${dTxt(o.d)}</button></div>`);
   $('jdiDen').onclick=()=>{zavri();jdiNaDen(o)}}
 function jdiNaDen(o){S.k=o.tab==='vp'?'VP':'VS';if(o.stroj)S.vsStroj=o.stroj;$('datum').value=o.d;DATUM0=o.d;$('ask').style.display='none';nacti();kresli();window.scrollTo(0,0)}
 function otevriRozpracovany(){const o=otevrenyDen('vs')||otevrenyDen('vp');if(o&&o.d!==$('datum').value){jdiNaDen(o);toast(`Otevřen rozpracovaný den ${dTxt(o.d)}`,'',4500)}}
 $('ulozit').onclick=async()=>{if(S.k==='ST')return stUlozRadek();sberBloky();const ch=kontrola();if(ch)return toast(ch,'err',3500);const d=$('datum').value;
   const roz=stavFormu().chybi.length>0;{const o=otevrenyDen(S.k==='VP'?'vp':'vs');if(o&&o.d!==d)return blokDen(o)}
+  {const ex=S.k==='VP'?DB.vp[S.kdo+'|'+d]:DB.vs[S.vsStroj+'|'+d];
+    if(plnyDen(ex)&&!ex.roz){if(S.k==='VP'?JSON.stringify(formVP())===SNAP.vp:JSON.stringify(formVS())===SNAP.vs)return toast('Zápis se nezměnil, není co ukládat.');
+      if(!await potvrdPrepis(ex,d))return}}
+  if(S.k==='VS'&&!await potvrdMesic(d))return;
   let p;
   if(S.k==='VP')p={akce:'ulozVP',tab:'vp',klic:S.kdo+'|'+d,popis:'Výkaz práce '+dTxt(d),data:{datum:d,r:{stroj:S.vpStroj,zak:$('vpZak').value.trim(),popis:$('vpPopis').value.trim(),od:$('vpOd').value,do:$('vpDo').value,tank:num($('vpTank').value),pozn:$('vpPozn').value.trim(),foto:S_FOTO.vp.slice(),roz}}};
   else p={akce:'ulozVS',tab:'vs',klic:S.vsStroj+'|'+d,popis:'Výkaz stroje '+S.vsStroj+' '+dTxt(d),data:{stroj:S.vsStroj,datum:d,r:{zak:$('vsZak').value.trim(),kli:$('vsKli').value.trim(),popis:$('vsPopis').value.trim(),od:$('vsOd').value,do:$('vsDo').value,prest:S.prest,mth:num($('vsMth').value),km:num($('vsKm').value),tank:num($('vsTank').value),udr:$('vsUdr').value.trim(),uod:$('vsUOd').value,udo:$('vsUDo').value,pozn:$('vsPozn').value.trim(),foto:S_FOTO.vs.slice(),roz,
@@ -661,8 +694,9 @@ function tvp(){if(!NACTENO.has('vp|'+S.mes)){$('v-tvp').innerHTML='<p class="hin
    <tr class="cel"><td colspan="3" class="l">Celkem</td><td></td><td></td><td class="nw">${cz(sh)} hod</td><td class="nw">${cz(st)} l</td><td></td></tr></tbody></table></div>
    <p class="legend">Červeně orámovaný je naposledy uložený den.</p>`;
   $('mes').onchange=e=>{S.mes=e.target.value;tvp()}}
-function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)){$('v-tvs').innerHTML='<p class="hint">Načítám výkaz stroje…</p>';const st=S.vsStroj,ym=S.mes;dotahni(()=>nactiStroj(st,ym)).then(()=>{if(S.tab==='tvs'&&NACTENO.has(S.vsStroj+'|'+S.mes))tvs()});if(!NACTENO.has(S.vsStroj+'|'+S.mes))return}
+function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)||(!S.bezPred&&!NACTENO.has(S.vsStroj+'|'+predYM(S.mes)))){$('v-tvs').innerHTML='<p class="hint">Načítám výkaz stroje…</p>';const st=S.vsStroj,ym=S.mes;dotahni(()=>Promise.all([nactiStroj(st,ym),nactiStroj(st,predYM(ym))])).then(()=>{S.bezPred=true;if(S.tab==='tvs'&&NACTENO.has(S.vsStroj+'|'+S.mes))tvs()});if(!NACTENO.has(S.vsStroj+'|'+S.mes))return}
   const stroj=S.vsStroj,[y,m]=S.mes.split('-').map(Number),n=new Date(y,m,0).getDate();let sh=0,st=0,m1=null,m2=null,k1=null,k2=null,rows='';const tot={};
+  for(const[f,g]of[['mth',v=>m1=v],['km',v=>k1=v]]){const q=predMth(stroj,y+'-'+pad(m)+'-01',f);if(q)g(q.mth)}S.bezPred=false;
   const J=JEDN,G=0;J.forEach(j=>tot[j]=0);
   for(let d=1;d<=n;d++){const ds=y+'-'+pad(m)+'-'+pad(d),k=stroj+'|'+ds,r=DB.vs[k],dt=new Date(y,m-1,d),we=dt.getDay()%6===0?' we':'',nw=S.novy.k===k?' new':'';
     const h=r?hod(r.od,r.do,r.prest):null;if(h)sh+=h;if(r&&r.tank)st+=+r.tank;if(r&&r.mth!==''&&r.mth!=null){if(m1==null)m1=+r.mth;m2=+r.mth}if(r&&r.km!==''&&r.km!=null){if(k1==null)k1=+r.km;k2=+r.km}
@@ -675,7 +709,7 @@ function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)){$('v-tvs').innerHTML='<p cl
    `<div class="paper"><table class="ns wide" style="min-width:1650px">
    <thead><tr><th rowspan="2">Den</th><th rowspan="2">Klient</th><th rowspan="2">Zakázka/popis práce</th><th rowspan="2">Od</th><th rowspan="2">Do</th><th rowspan="2">Přestávka</th><th rowspan="2">Nasazení</th><th rowspan="2">MTH</th><th rowspan="2">Km</th><th rowspan="2">Tankování</th><th colspan="3">Údržba/oprava</th><th colspan="${J.length+2}" class="nove">Výkon</th></tr>
    <tr><th>Předmět</th><th>Od</th><th>Do</th>${J.map(j=>`<th class="nove">${j}</th>`).join('')}<th class="nove">Zdroj</th><th class="nove">Poznámka k výkonu</th></tr></thead><tbody>${rows}
-   <tr class="vcel"><td></td><td></td><td>CELKEM</td><td></td><td></td><td></td><td class="nw">${cz(sh)} hod</td><td class="nw">${m1!=null?cz(m2-m1):''}</td><td class="nw">${k1!=null?cz(k2-k1):''}</td><td class="nw">${cz(st)} l</td><td></td><td></td><td></td>${J.map(j=>`<td class="nw">${tot[j]?cz(tot[j]):''}</td>`).join('')}<td></td><td></td></tr></tbody></table></div>
+   <tr class="vcel"><td></td><td></td><td>CELKEM</td><td></td><td></td><td></td><td class="nw">${cz(sh)} hod</td><td class="nw">${m1!=null&&m2!=null?cz(m2-m1):''}</td><td class="nw">${k1!=null&&k2!=null?cz(k2-k1):''}</td><td class="nw">${cz(st)} l</td><td></td><td></td><td></td>${J.map(j=>`<td class="nw">${tot[j]?cz(tot[j]):''}</td>`).join('')}<td></td><td></td></tr></tbody></table></div>
    <p class="legend">Barvy:<i style="background:#fefc7e"></i>víkend<i style="background:#76d6ff"></i>MTH a km první a poslední den<i style="background:#d5d5d5"></i>CELKEM<i style="background:#c4c4c4"></i>výkon.</p>`;
   {const t=document.querySelector('#v-tvs .ns.wide');if(t&&t.tHead){t.style.setProperty('--h1',t.tHead.rows[0].getBoundingClientRect().height+'px')}}
   $('mes').onchange=e=>{S.mes=e.target.value;tvs()};$('vsSel').onchange=e=>{zmenaStrojeVS(e.target.value);tvs()}}
@@ -811,12 +845,11 @@ function papir(s){const rs=[...s.radky].sort((a,b)=>a.d.localeCompare(b.d));cons
   <table class="ns"><colgroup><col style="width:7%"><col style="width:27%"><col style="width:6%"><col style="width:6%"><col style="width:7%"><col style="width:7%"><col style="width:7%"><col style="width:9%"><col style="width:10%"><col style="width:14%"></colgroup>
   <thead><tr><th rowspan="2">Datum</th><th rowspan="2">Popis práce</th><th colspan="3">Nasazení</th><th colspan="4">Fakturace</th><th rowspan="2">Podpis</th></tr><tr><th>Od</th><th>Do</th><th>Přestávka</th><th>Jednotka</th><th>Výkon</th><th>Sazba [CZK]</th><th>Celkem [CZK]</th></tr></thead>
   <tbody>${rows}<tr class="cel"><td></td><td class="l">Celkem:</td><td></td><td></td><td></td><td></td><td class="nw">${sm.size===1?cz(sv):''}</td><td></td><td class="nw">${sc?cz(sc)+' Kč':'0 Kč'}</td><td></td></tr></tbody></table></div>`}
-const nazevPdf=(s,t)=>`Stazka_${(s.stroj||'stroj').replace(/\s/g,'')}_${(s.zak||'zakazka').replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,40)}_${t?new Date(t).toISOString().slice(0,10):dnes()}.pdf`;
+const nazevPdf=(s,t)=>`Stazka_${(s.stroj||'stroj').replace(/\s/g,'')}_${(s.zak||'zakazka').replace(/[^\p{L}\p{N}]+/gu,'_').slice(0,40)}_${(t?iso(new Date(t)):dnes()).slice(2)}.pdf`;
 /* moje složka na Google Drive – přehled uložených stazek pro kontrolu */
 const drvCesta=()=>DRIVE.cesta;
 const mojeExporty=()=>DB.st.archiv.filter(a=>a.kdo===S.kdo&&a.duvod==='export').sort((a,b)=>b.kdy-a.kdy);
-function drvSoubory(){return mojeExporty().map(a=>{const p=a.pdf||nazevPdf(a.data,a.kdy);return `<div class="fl"><span class="ic">PDF</span><div class="m">${esc(p)}<div>${kdyTxt(a.kdy)} · ${esc(a.data.obj.nazev||'bez objednatele')} · ${a.data.radky.length} řádků</div></div></div>
-  <div class="fl"><span class="ic x">XLSX</span><div class="m">${esc(a.xlsx||p.replace(/\.pdf$/,'.xlsx'))}<div>tabulka ke stazce</div></div></div>`}).join('')}
+function drvSoubory(){return mojeExporty().map(a=>{const p=a.pdf||nazevPdf(a.data,a.kdy);return `<div class="fl"><span class="ic">PDF</span><div class="m">${esc(p)}<div>${kdyTxt(a.kdy)} · ${esc(a.data.obj.nazev||'bez objednatele')} · ${a.data.radky.length} řádků</div></div></div>`}).join('')}
 function drvOtevri(){const n=mojeExporty().length;
   modal(`<h3>Uložené stazky</h3><div class="drv"><div class="path">${esc(drvCesta())}</div></div>
   ${n?drvSoubory():'<p class="hint">Zatím není uložená žádná stazka.</p>'}
