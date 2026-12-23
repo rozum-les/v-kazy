@@ -473,7 +473,10 @@ function radkyVykonu(vykony,den){den=den||{};const dk=den.kli||'',dz=den.zak||''
   const i=rows.findIndex(x=>x.kli===dk&&x.zak===dz);
   return [i>=0?rows.splice(i,1)[0]:prazdny(dk,dz)].concat(rows)}
 const dneKZ=()=>[$('vsKli').value.trim(),$('vsZak').value.trim()].filter(Boolean).join(' · ')||'zatím nevyplněno';
-['vsKli','vsZak'].forEach(i=>$(i).addEventListener('input',()=>document.querySelectorAll('.bkz b').forEach(x=>x.textContent=dneKZ())));
+/* popisek „jako den“ u výkonů drží krok s klientem a zakázkou dne – i při výběru ze seznamu */
+const obnovKZ=()=>{document.querySelectorAll('.bkz b').forEach(x=>x.textContent=dneKZ());
+  document.querySelectorAll('#bloky [data-f="kli"]').forEach(x=>x.placeholder=$('vsKli').value||'klient');document.querySelectorAll('#bloky [data-f="zak"]').forEach(x=>x.placeholder=$('vsZak').value||'zakázka')};
+['vsKli','vsZak'].forEach(i=>$(i).addEventListener('input',obnovKZ));
 const predvolba=st=>MJ[st]??PREDVOLBA[st]??'';
 const novyBlok=pr=>({mj:pr&&pr.mj?pr.mj:predvolba(S.vsStroj),mn:'',zdroj:'',kli:'',zak:'',pozn:''});
 function kresli(){
@@ -504,7 +507,7 @@ $('bloky').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
   if(t.closest('[data-mj]')){const i=+t.closest('.blok').dataset.i;S.bloky[i].mj=S.bloky[i].mj===t.dataset.v?'':t.dataset.v;if(i===0&&S.bloky[0].mj){MJ[S.vsStroj]=S.bloky[0].mj;ulozMJ()}kresliBloky()}});
 $('pridat').onclick=()=>{sberBloky();S.bloky.push(novyBlok(S.bloky[S.bloky.length-1]));kresliBloky();
   const i=S.bloky.length-1;setTimeout(()=>{const z=$('m'+i);z.scrollIntoView({block:'center'});z.focus()},50)};
-function prepocet(){
+function prepocet(){obnovKZ();
   const h1=hod($('vpOd').value,$('vpDo').value);$('vpH').textContent=h1==null?'–':cz(h1)+' hod';
   const h2=hod($('vsOd').value,$('vsDo').value,S.prest);$('vsH').textContent=h2==null?'–':cz(h2)+' hod';
   $('vpPrev').textContent=(spoj($('vpZak').value.trim(),$('vpPopis').value.trim())||'–')+'  |  '+($('vpPozn').value.trim()||'–');
