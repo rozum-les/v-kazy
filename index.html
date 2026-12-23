@@ -158,10 +158,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <div class="sum"><span>Nasazení</span><span id="vpH">–</span></div>
       </div>
       <div class="card">
-        <label class="l first" for="vpTank">Tankování auta (l) <span class="nep">nepovinné</span></label><input type="number" inputmode="decimal" id="vpTank" min="0">
-        <label class="l" for="vpPozn">Poznámka <span class="nep">nepovinné</span></label><input id="vpPozn" placeholder="např. auto Scout, cokoli dalšího">
-        <label class="l">Fotky – účtenka, dodací list… <span class="nep">nepovinné</span></label><div class="fotky" id="vpFoto"></div>
-        <div class="hint">Dodací list jako dokument: naskenuj ho v aplikaci Google Disk (+ → Skenovat), pak tady „Nahrát dokument“ → Procházet → Google Disk.</div>
+        <label class="l first" for="vpTank">Tankování mimo vlastní stroj (l) <span class="nep">nepovinné</span></label><input type="number" inputmode="decimal" id="vpTank" min="0">
+        <label class="l" for="vpPozn">Poznámka <span class="nep">nepovinné</span></label><input id="vpPozn" placeholder="např. auto, jiný stroj..">
+        <div class="fotky hide" id="vpFoto"></div><!-- fotky vypnuté 23. 12. 2026: zpět smazáním „hide“ -->
         <div class="cell"><b>Do tabulky VP se zapíše (sloupec „Zakázka/popis práce“ a „Poznámka“)</b><span id="vpPrev">–</span></div>
       </div>
     </div>
@@ -186,8 +185,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <label class="l" for="vsUdr">Údržba / oprava – co <span class="nep">jen když byla</span></label><input id="vsUdr" placeholder="např. 2× hadice, mazání">
         <div class="row" id="udCasy"></div>
         <input type="hidden" id="vsPozn">
-        <label class="l">Fotky – účtenka, dodací list…</label><div class="fotky" id="vsFoto"></div>
-        <div class="hint">Dodací list jako dokument: naskenuj ho v aplikaci Google Disk (+ → Skenovat), pak tady „Nahrát dokument“ → Procházet → Google Disk.</div>
+        <div class="fotky hide" id="vsFoto"></div><!-- fotky vypnuté 23. 12. 2026 -->
       </div>
       <div class="card">
         <h3>Výkon <span class="nep">nepovinné</span></h3>
