@@ -1,6 +1,6 @@
 /* Výkazy ROZUM – aplikace uložená v telefonu, aby se otevřela i bez signálu.
    Při každé změně aplikace zvyš VERZE, telefony si pak stáhnou novou verzi. */
-const VERZE = 'vykazy-2026-12-24b';
+const VERZE = 'vykazy-2026-12-24c';
 const SOUBORY = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
