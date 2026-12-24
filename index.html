@@ -103,7 +103,8 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .ask button{margin:8px 8px 0 0;border:0;border-radius:2px;padding:8px 12px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 /* zakázka: vlastní text + návrhy */
 .sug{position:relative}
-.sugl{position:absolute;left:0;right:0;top:100%;z-index:8;background:var(--card);border:1px solid var(--line);border-radius:2px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:290px;overflow:auto;display:none}
+.sugl{position:absolute;left:0;right:0;top:100%;z-index:8;background:var(--card);border:1px solid var(--line);border-radius:2px;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:290px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:none}
+.sugl.kl{padding-bottom:56px}
 .sugl.on{display:block}
 .sugl button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);min-height:44px;font-size:15px}
 .sugl button small{color:var(--mut);font-size:12px;margin-left:6px}
@@ -423,30 +424,43 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!
   m=(m+1440)%1440;setCas(el,pad(Math.floor(m/60))+':'+pad(m%60));prepocet()});
 
 /* ---------- zakázka: návrhy z tvého seznamu + dřív napsané, ale jde psát cokoli ---------- */
+const POUZITE=5,NAVRHU=300;
 function navrhy(q){
   const moje=[];
   Object.keys(DB.vp).filter(k=>k.startsWith(S.kdo+'|')).sort().reverse().forEach(k=>{const z=DB.vp[k].zak;if(z)moje.push(z)});
   Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>{const r=DB.vs[k];if(r.kdo===S.kdo&&r.zak)moje.push(r.zak)});
   const seen=new Set(),out=[];const add=(z,t)=>{if(!seen.has(bez(z))){seen.add(bez(z));out.push([z,t])}};
   const Q=bez(q).trim();
-  moje.forEach(z=>(!Q||bez(z).includes(Q))&&add(z,'tvoje'));
+  moje.forEach(z=>(Q?bez(z).includes(Q):out.length<POUZITE)&&add(z,'tvoje'));
   ZAK.forEach(z=>(!Q||bez(z).includes(Q))&&add(z,''));
-  return out.slice(0,8)}
+  return out.slice(0,NAVRHU)}
 function kliNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];const add=(z,t)=>{if(z&&!seen.has(bez(z))&&(!Q||bez(z).includes(Q))){seen.add(bez(z));out.push([z,t])}};
-  Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>{const r=DB.vs[k];if(r.kdo===S.kdo)add(r.kli,'tvoje')});
-  KLI.forEach(z=>add(z,''));return out.slice(0,8)}
+  Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>{const r=DB.vs[k];if(r.kdo===S.kdo&&(Q||out.length<POUZITE))add(r.kli,'tvoje')});
+  KLI.forEach(z=>add(z,''));return out.slice(0,NAVRHU)}
 const kliKZak=z=>{const k=Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).find(k=>DB.vs[k].kli&&bez(DB.vs[k].zak||'')===bez(z));return k?DB.vs[k].kli:''};
 const ZDROJ0=['SECA','Depo','Synt','Dobruška','Kolín','Semtín','Teplárna','Brno','TDK','VEOLIA'];
 function zdrojNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];const add=(z,t)=>{z=String(z||'').trim();if(z&&!seen.has(bez(z))&&(!Q||bez(z).includes(Q))){seen.add(bez(z));out.push([z,t])}};
-  Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>(DB.vs[k].vykony||[]).forEach(b=>add(b.zdroj,'tvoje')));
-  (typeof ZDROJE!=='undefined'&&ZDROJE.length?ZDROJE:ZDROJ0).forEach(z=>add(z,''));return out.slice(0,8)}
+  Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>(DB.vs[k].vykony||[]).forEach(b=>{if(Q||out.length<POUZITE)add(b.zdroj,'tvoje')}));
+  (typeof ZDROJE!=='undefined'&&ZDROJE.length?ZDROJE:ZDROJ0).forEach(z=>add(z,''));return out.slice(0,NAVRHU)}
 function ukazNavrhy(inp){const box=inp.nextElementSibling,src=inp.dataset.src;const n=src==='obj'?objNavrhy(inp.value):src==='kli'?kliNavrhy(inp.value):src==='zdroj'?zdrojNavrhy(inp.value):navrhy(inp.value);
   box.innerHTML=n.map(([z,t])=>`<button type="button" data-z="${esc(z)}">${esc(z)}${t?'<small>už použito</small>':''}</button>`).join('')+`<p>${inp.value.trim()?'Pokud položka v seznamu není, ponechte vlastní text.':'Vyberte ze seznamu nebo napište vlastní text.'}</p>`;
-  box.classList.add('on')}
-document.addEventListener('focusin',e=>{if(e.target.classList.contains('zak'))ukazNavrhy(e.target)});
-document.addEventListener('input',e=>{if(e.target.classList.contains('zak'))ukazNavrhy(e.target)});
-document.addEventListener('focusout',e=>{if(e.target.classList.contains('zak')){const box=e.target.nextElementSibling;setTimeout(()=>box.classList.remove('on'),180)}});
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.sugl button');if(!b)return;e.preventDefault();const inp=b.parentNode.previousElementSibling;inp.value=b.dataset.z;b.parentNode.classList.remove('on');if(inp.id==='stObj')stVyberObj(b.dataset.z);if(inp.dataset.f){sberBloky()}if(inp.id==='vsZak'&&!$('vsKli').value){const k=kliKZak(b.dataset.z);if(k)$('vsKli').value=k}inp.dispatchEvent(new Event('change',{bubbles:true}));prepocet()});
+  if(!box.classList.contains('on')){box.classList.add('on');box.scrollTop=0}else if(SUG_PIS)box.scrollTop=0;vyskaNavrhu()}
+/* seznam končí nad klávesnicí telefonu, poslední položka jde vždy vytáhnout nad její lištu */
+function vyskaNavrhu(){const box=document.querySelector('.sugl.on');if(!box)return;const v=window.visualViewport,kl=!!v&&v.scale<1.05&&document.documentElement.clientHeight-v.height>120;
+  box.classList.toggle('kl',kl);if(!kl){box.style.maxHeight='';return}
+  box.style.maxHeight=Math.round(Math.max(170,Math.min(340,v.offsetTop+v.height-box.getBoundingClientRect().top-6)))+'px'}
+let SUG_PIS=false,SUG_PRST=false,SUG_KDY=0,SUG_T=0;
+const zavriNavrhy=krome=>document.querySelectorAll('.sugl.on').forEach(b=>{if(b!==krome)b.classList.remove('on')});
+if(window.visualViewport)['resize','scroll'].forEach(u=>visualViewport.addEventListener(u,()=>{clearTimeout(SUG_T);SUG_T=setTimeout(()=>{if(!SUG_PRST)vyskaNavrhu()},120)}));
+document.addEventListener('focusin',e=>{const z=e.target.classList.contains('zak');if(!e.target.closest('.sugl'))zavriNavrhy(z?e.target.nextElementSibling:null);if(z)ukazNavrhy(e.target)});
+document.addEventListener('input',e=>{if(e.target.classList.contains('zak')){SUG_PIS=true;ukazNavrhy(e.target);SUG_PIS=false}});
+/* při posouvání seznamu prstem se seznam nezavírá, ani když se mezitím schová klávesnice */
+document.addEventListener('touchstart',e=>{SUG_PRST=!!e.target.closest('.sugl');if(!SUG_PRST){const b=document.querySelector('.sugl.on');if(b&&document.activeElement!==b.previousElementSibling&&!b.parentNode.contains(e.target))zavriNavrhy()}},{passive:true});
+['touchend','touchcancel'].forEach(u=>document.addEventListener(u,()=>{if(SUG_PRST){SUG_PRST=false;SUG_KDY=Date.now()}},{passive:true}));
+document.addEventListener('focusout',e=>{if(e.target.classList.contains('zak')){const inp=e.target,box=inp.nextElementSibling;setTimeout(()=>{if(document.activeElement===inp||SUG_PRST||Date.now()-SUG_KDY<500)return;box.classList.remove('on')},180)}});
+/* výběr až po klepnutí (click), ne při dotyku – jinak by nešlo seznam posouvat */
+document.addEventListener('mousedown',e=>{if(e.target.closest('.sugl'))e.preventDefault()});
+document.addEventListener('click',e=>{const b=e.target.closest('.sugl button');if(!b)return;const inp=b.parentNode.previousElementSibling;inp.value=b.dataset.z;b.parentNode.classList.remove('on');if(inp.id==='stObj')stVyberObj(b.dataset.z);if(inp.dataset.f){sberBloky()}if(inp.id==='vsZak'&&!$('vsKli').value){const k=kliKZak(b.dataset.z);if(k)$('vsKli').value=k}inp.dispatchEvent(new Event('change',{bubbles:true}));prepocet()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sugl.on').forEach(b=>b.classList.remove('on'))});
 
 /* ---------- formulář ---------- */
@@ -731,7 +745,7 @@ const vyk=r=>r.vykon!==''&&r.vykon!=null?+r.vykon:r.mj==='hod.'?hod(r.od,r.do,r.
 const dTxt=d=>d?`${+d.slice(8)}. ${+d.slice(5,7)}.`:'';
 function objNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];
   const z=[...DB.st.archiv].reverse().map(a=>a.data.obj.nazev).concat([].concat(...Object.values(DB.st.open).map(o=>o.list)).map(s=>s.obj.nazev),KLI);
-  z.forEach(n=>{if(n&&!seen.has(bez(n))&&(!Q||bez(n).includes(Q))){seen.add(bez(n));out.push([n,''])}});return out.slice(0,8)}
+  z.forEach(n=>{if(n&&!seen.has(bez(n))&&(!Q||bez(n).includes(Q))){seen.add(bez(n));out.push([n,''])}});return out.slice(0,NAVRHU)}
 function stVyberObj(n){const a=[...DB.st.archiv].reverse().find(x=>bez(x.data.obj.nazev)===bez(n));if(!a)return;const o=a.data.obj;
   if(!$('stA1').value&&!$('stIco').value){$('stA1').value=o.a1;$('stA2').value=o.a2;$('stIco').value=o.ico;$('stEmail').value=o.email;stHlavicka();toast('Údaje objednatele doplněny z předchozí stazky')}}
 function stHlavicka(){const s=stz();s.obj={nazev:$('stObj').value.trim(),a1:$('stA1').value.trim(),a2:$('stA2').value.trim(),ico:$('stIco').value.trim(),email:$('stEmail').value.trim()};s.zak=$('stZak').value.trim();s.zmena=Date.now();uloz();stHlidac();kresliSeznam()}
