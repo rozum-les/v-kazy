@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERZE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('vykazy-') && x !== VERZE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', e => {
@@ -16,6 +16,7 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;                       // zápisy jdou vždy přímo na server
   const u = new URL(r.url);
   if (u.origin === location.origin) {
+    if (u.pathname.includes('/finance/')) return;       // ROZUM Finance má vlastní sw.js
     // aplikace: nejdřív zkusit novou verzi ze sítě, bez signálu uložená
     e.respondWith(fetch(r).then(res => {
       if (res.ok) { const k = res.clone(); caches.open(VERZE).then(c => c.put(r, k)); }
