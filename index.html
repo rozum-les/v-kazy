@@ -186,7 +186,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <div class="hint warn hide" id="vsVar"></div>
         <div class="sum cl hide" id="vsSum"><span>Nasazení celkem</span><span id="vsHC">–</span></div>
       </div>
-      <div class="card">
+      <div class="card" id="vsDopln">
         <h3>Doplňující údaje <span class="nep">nepovinné</span></h3>
         <label class="l" for="vsTank">Tankování stroje (l)</label><input type="number" inputmode="decimal" id="vsTank" min="0">
         <label class="l" for="vsUdr">Údržba / oprava – co <span class="nep">jen když byla</span></label><input id="vsUdr" placeholder="např. 2× hadice, mazání">
@@ -197,6 +197,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <div class="sug"><input id="vsZak" class="zak" autocomplete="off" placeholder="Vyberte ze seznamu nebo napište"><div class="sugl"></div></div>
         <label class="l" for="vsKli">Klient</label>
         <div class="sug"><input id="vsKli" class="zak" data-src="kli" autocomplete="off" placeholder="Vyberte ze seznamu nebo napište"><div class="sugl"></div></div>
+        <div id="vsZdrojM"></div><!-- u dílny sem přejde pole Zdroj jako Opravovaný stroj -->
         <div class="n2">
           <label class="l" for="vsPopis">Popis práce/trasa</label><input id="vsPopis" placeholder="např. kácení, štěpkování, odkud - kam">
           <div class="row" id="vsCasy"></div>
@@ -205,10 +206,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
           <div class="row" id="mthRow"><div id="mthPole"><label class="l" for="vsMth" id="vsMthL">MTH na konci dne</label><input type="number" inputmode="decimal" id="vsMth" step="1"></div><div id="kmOdPole" class="hide"><label class="l" for="vsKmOd">Km od</label><input type="number" inputmode="decimal" id="vsKmOd" step="1"></div><div><label class="l" for="vsKm" id="vsKmL">Km na konci dne</label><input type="number" inputmode="decimal" id="vsKm" step="1"></div></div>
           <div class="hint" id="mthInfo"></div>
         </div>
-        <h4>Množství <span class="nep">nepovinné</span></h4>
-        <label class="l">Jednotka</label><div class="chips" id="vsMj" role="group" aria-label="Jednotka"></div>
-        <div class="row" style="margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)"><div><label class="l first" for="vsMn" id="vsMnL">Množství</label><input id="vsMn" type="number" inputmode="decimal"></div>
-        <div><label class="l first" for="vsZdroj">Zdroj</label><div class="sug"><input id="vsZdroj" class="zak" data-src="zdroj" autocomplete="off" placeholder="např. SECA, Depo"><div class="sugl"></div></div></div></div>
+        <div id="vsMnoz"><h4>Množství <span class="nep">nepovinné</span></h4>
+        <label class="l">Jednotka</label><div class="chips" id="vsMj" role="group" aria-label="Jednotka"></div></div>
+        <div class="row" id="vsMnR" style="margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)"><div><label class="l first" for="vsMn" id="vsMnL">Množství</label><input id="vsMn" type="number" inputmode="decimal"></div>
+        <div id="vsZdrojP"><label class="l first" for="vsZdroj" id="vsZdrojL">Zdroj</label><div class="sug"><input id="vsZdroj" class="zak" data-src="zdroj" autocomplete="off" placeholder="např. SECA, Depo"><div class="sugl"></div></div></div></div>
         <label class="l" for="vsVpozn">Poznámka k výkonu</label><input id="vsVpozn" placeholder="např. náklad, druh materiálu">
         <div class="vakce" id="vsAkce"><button type="button" class="mini" id="vsOdebrat">Odebrat výkon</button><button type="button" class="mini" id="vsSbalit">Sbalit výkon</button></div>
       </div></div>
@@ -370,7 +371,9 @@ let VS_STROJE=[];
 /* jednotky výkonu posílá skript (hod., prm, ks, m³, m², km); starší skript bez „hod.“ je neposílá */
 let JEDN=['prm','ks','m³','m²'];
 /* pila apod.: stroj s předvolenou jednotkou „hod.“ nemá MTH ani km */
-const bezMth=()=>PREDVOLBA[S.vsStroj]==='hod.';
+const bezMth=()=>PREDVOLBA[S.vsStroj]==='hod.'||jeDilna();
+/* dílna („Dílna“, „Dílna 2“…): výkaz servisu – zakázka a klient se vyplní samy, místo zdroje opravovaný stroj, bez množství, tankování, MTH a km */
+const DILNA={zak:'Servis',kli:'ROZUM'},jeDilna=s=>/^d[ií]lna/i.test(s??S.vsStroj);
 let PREDVOLBA={},VOZ=new Set();
 /* klienti a zakázky – z listů Klienti a Zakázky v nastavení (každou noc z Notionu) */
 let KLI=[],ZDROJE=[];
@@ -454,7 +457,7 @@ const jeMn=v=>v!==''&&v!=null;
 const jeVoz=()=>VOZ.has(S.vsStroj);
 /* ujeté kilometry výkonu ze stavů Km od a Km do */
 const ujeto=x=>jeMn(x.kmod)&&jeMn(x.km)&&+x.km>=+x.kmod?Math.round((x.km-x.kmod)*10)/10:null;
-const plnyR=x=>['kli','zak','popis','od','do','mth','km','tank','udr','uod','udo','mn','zdroj','pozn'].some(k=>jeMn(x[k])&&String(x[k]).trim()!=='');
+const plnyR=x=>['kli','zak','popis','od','do','mth','km','tank','udr','uod','udo','mn','zdroj','pozn'].some(k=>jeMn(x[k])&&String(x[k]).trim()!==''&&!(DILNA[k]===x[k]&&jeDilna()));
 /* záznam dne → seznam výkonů; starší záznam má údaje dne a k nim seznam „vykony“ jen s množstvím */
 function radkyDne(r){if(!r)return[];if(Array.isArray(r.radky)&&r.radky.length)return r.radky.map(x=>({...PRAZDNY,...x}));
   const p={...PRAZDNY};['kli','zak','popis','od','do','prest','mth','km','tank','udr','uod','udo'].forEach(k=>{if(r[k]!=null)p[k]=r[k]});
@@ -493,8 +496,9 @@ function kliNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];const add=(z,t
 let ZAK_KLI={};
 const kliKZak=z=>{if(!bez(z))return'';const v=Object.keys(ZAK_KLI).find(k=>bez(k)===bez(z));if(v)return ZAK_KLI[v];for(const k of Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1]))){const x=radkyDne(DB.vs[k]).find(x=>x.kli&&bez(x.zak)===bez(z));if(x)return x.kli}return''};
 const ZDROJ0=['SECA','Depo','Synt','Dobruška','Kolín','Semtín','Teplárna','Brno','TDK','VEOLIA'];
-function zdrojNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];const add=(z,t)=>{z=String(z||'').trim();if(z&&!seen.has(bez(z))&&(!Q||bez(z).includes(Q))){seen.add(bez(z));out.push([z,t])}};
-  Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>radkyDne(DB.vs[k]).forEach(b=>{if(Q||out.length<POUZITE)add(b.zdroj,'tvoje')}));
+function zdrojNavrhy(q){const dil=jeDilna();const Q=bez(q).trim(),seen=new Set(),out=[];const add=(z,t)=>{z=String(z||'').trim();if(z&&!seen.has(bez(z))&&(!Q||bez(z).includes(Q))){seen.add(bez(z));out.push([z,t])}};
+  Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>{if(jeDilna(k)===dil)radkyDne(DB.vs[k]).forEach(b=>{if(Q||out.length<POUZITE)add(b.zdroj,'tvoje')})});
+  if(dil){STROJE.forEach(v=>{const t=Array.isArray(v)?v[1]:v;if(!jeDilna(t))add(t,'')});return out.slice(0,NAVRHU)}
   (typeof ZDROJE!=='undefined'&&ZDROJE.length?ZDROJE:ZDROJ0).forEach(z=>add(z,''));return out.slice(0,NAVRHU)}
 function ukazNavrhy(inp){const box=inp.nextElementSibling,src=inp.dataset.src;const n=src==='obj'?objNavrhy(inp.value):src==='kli'?kliNavrhy(inp.value):src==='zdroj'?zdrojNavrhy(inp.value):navrhy(inp.value);
   box.innerHTML=n.map(([z,t])=>`<button type="button" data-z="${esc(z)}">${esc(z)}${t?'<small>už použito</small>':''}</button>`).join('')+`<p>${inp.value.trim()?'Pokud položka v seznamu není, ponechte vlastní text.':'Vyberte ze seznamu nebo napište vlastní text.'}</p>`;
@@ -525,7 +529,7 @@ function vyber(el,arr,cur,fn,prazdna){el.innerHTML=(prazdna?`<option value="">${
   el.onchange=()=>{fn(el.value);kresli()}}
 const predvolba=st=>MJ[st]??PREDVOLBA[st]??'';
 /* prázdný výkon do formuláře: první má předvolenou hodinovou přestávku, další žádnou */
-const novyR=(i=0)=>{const q=!i&&jeVoz()?predMth(S.vsStroj,$('datum').value,'km'):null;return{...PRAZDNY,prest:i||jeVoz()?0:60,kmod:q?String(q.mth):'',mj:predvolba(S.vsStroj)}};
+const novyR=(i=0)=>{const q=!i&&jeVoz()?predMth(S.vsStroj,$('datum').value,'km'):null;return{...PRAZDNY,...(jeDilna()?DILNA:{}),prest:i||jeVoz()?0:60,kmod:q?String(q.mth):'',mj:predvolba(S.vsStroj)}};
 /* z uloženého záznamu do formuláře (čísla jako text, ať se pozná změna) */
 const doForm=x=>{const y={...PRAZDNY,...x};['mth','kmod','km','tank','mn'].forEach(k=>y[k]=jeMn(y[k])?String(y[k]):'');y.prest=+y.prest||0;if(!y.mj&&y.mn==='')y.mj=predvolba(S.vsStroj);return y};
 const POLE={zak:'vsZak',kli:'vsKli',popis:'vsPopis',od:'vsOd',do:'vsDo',mth:'vsMth',kmod:'vsKmOd',km:'vsKm',mn:'vsMn',zdroj:'vsZdroj',pozn:'vsVpozn'};
@@ -558,6 +562,13 @@ function stavEd(){const x=S.radky[S.ri];if(!x)return;const vic=S.radky.length>1;
   const voz=jeVoz();$('kmOdPole').classList.toggle('hide',!voz);$('mthPole').classList.toggle('hide',voz&&x.mth==='');if(voz)$('vsKmL').textContent='Km do';
   $('vsMn').readOnly=voz&&x.mj==='km'&&ujeto(x)!=null;
   $('vsMnL').textContent='Množství'+(x.mj?' ('+x.mj+')':'')}
+/* dílna: jiné popisky a skrytá pole, která servis nepotřebuje (vyplněné pole zůstane vidět) */
+let DIL=null;
+function stavDilny(){const d=jeDilna(),x=S.radky[S.ri]||PRAZDNY;
+  $('vsDopln').classList.toggle('hide',d&&!Object.values(S.den).some(v=>v!==''));const bez=d&&x.mn==='';$('vsMnoz').classList.toggle('hide',bez);$('vsMnR').classList.toggle('hide',bez);
+  if(d===DIL)return;DIL=d;$(d?'vsZdrojM':'vsMnR').appendChild($('vsZdrojP'));$('vsZdrojL').classList.toggle('first',!d);
+  $('vsZdrojL').innerHTML=d?'Opravovaný stroj <span class="nep">nepovinné</span>':'Zdroj';$('vsZdroj').placeholder=d?'např. M340':'např. SECA, Depo';
+  $('vsPopis').placeholder=d?'např. výměna pístnice, hadice':'např. kácení, štěpkování, odkud - kam';$('vsVpozn').placeholder=d?'např. odhad nákladů na opravu, díly':'např. náklad, druh materiálu'}
 /* upozornění, které nebrání uložení */
 function varovani(){const R=S.radky.map((x,i)=>({i:i+1,a:min(x.od),b:min(x.do),p:x.prest})).filter(x=>x.a!==null&&x.b!==null&&x.b>x.a);
   for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++)if(Math.max(R[i].a,R[j].a)<Math.min(R[i].b,R[j].b))return`Časy výkonů ${R[i].i} a ${R[j].i} se překrývají.`;
@@ -567,7 +578,7 @@ $('vsRadky').addEventListener('click',e=>{const b=e.target.closest('[data-otv]')
   if(S.ri>=0){const t=document.querySelector('.vyk.on').getBoundingClientRect().top;if(t<70||t>innerHeight*.6)window.scrollBy({top:t-76})}});
 /* další výkon: celý modul znovu, předvyplněný z předchozího; stavy, množství a poznámka zůstanou prázdné */
 $('pridat').onclick=()=>{sberVS();const p=S.radky[S.radky.length-1],n=novyR(S.radky.length);['kli','zak','mj'].forEach(k=>n[k]=p[k]);
-  if(VS2){n.popis=p.popis;n.zdroj=p.zdroj;n.od=p.do;
+  if(VS2){n.od=p.do;if(!jeDilna()){n.popis=p.popis;n.zdroj=p.zdroj}
     /* jízda: naváže na stav km a na místo, kde předchozí skončila („Boro - Nová Ves“ → „Nová Ves - “) */
     if(jeVoz()){n.kmod=p.km;const t=p.popis.match(/^.+\s[-–]\s+(\S.*)$/);if(t)n.popis=t[1]+' - '}}
   S.radky.push(n);S.ri=S.radky.length-1;kresliRadky();kresli();ulozKoncept();document.querySelector('.vyk.on').scrollIntoView({block:'start'});window.scrollBy(0,-76)};
@@ -595,7 +606,7 @@ const popisDne=r=>{const R=radkyDne(r).filter(plnyR);return R.length<2?popisR(R[
 function prepocet(){sberVS();ukazDen();
   const h1=hod($('vpOd').value,$('vpDo').value);$('vpH').textContent=h1==null?'–':cz(h1)+' hod';
   const h2=hodR(S.radky[S.ri]||PRAZDNY);$('vsH').textContent=h2==null?'–':cz(h2)+' hod';
-  document.querySelectorAll('#vsRadky .vh').forEach((b,i)=>{if(S.radky[i])b.innerHTML=hlavaR(S.radky[i],i)});stavEd();
+  document.querySelectorAll('#vsRadky .vh').forEach((b,i)=>{if(S.radky[i])b.innerHTML=hlavaR(S.radky[i],i)});stavEd();stavDilny();
   {const H=S.radky.map(hodR).filter(x=>x!=null),w=varovani();$('vsSum').classList.toggle('hide',S.radky.length<2);$('vsHC').textContent=H.length?cz(sumA(H))+' hod':'–';$('vsVar').classList.toggle('hide',!w);$('vsVar').textContent=w}
   const d=$('datum').value;{const e=$('mthInfo'),c=[];let w='';
     for(const[f,id,t]of[['mth','vsMth','MTH'],['km','vsKm','Km']]){const vd=posledni(S.radky.slice(0,Math.max(0,S.ri)),f),p=vd!==''?{mth:+vd}:predMth(S.vsStroj,d,f),v=$(id).value;if(!p)continue;const roz=v===''?null:+v-p.mth;
@@ -802,7 +813,7 @@ async function ulozDen(roz){if(UKLADAM)return;sberVS();const ch=kontrola();if(ch
   toast(bezSite?'Uloženo v zařízení – čeká na odeslání':roz?'Uloženo ✓ Den zůstává otevřený.':'Uloženo ✓ Den je uzavřený.',bezSite?'':'ok',bezSite?4000:2500)};
 $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b)return;$('ask').style.display='none';
   if(b.dataset.a==='vs'){S.k='VS';S.vsStroj=S.vpStroj;nactiVS();await dotahniVS();const a=DB.vp[S.kdo+'|'+$('datum').value];
-    if(a&&!S.radky.some(x=>x.zak)){const x=S.radky[0];x.zak=a.zak;x.popis=a.popis;if(!x.kli)x.kli=kliKZak(a.zak);if(!x.od){x.od=a.od;x.do=a.do}S.ri=0;kresliRadky()}kresli();window.scrollTo(0,0)}
+    if(a&&!S.radky.some(x=>x.zak&&plnyR(x))){const x=S.radky[0];if(!jeDilna())x.zak=a.zak;x.popis=a.popis;if(!x.kli)x.kli=kliKZak(a.zak);if(!x.od){x.od=a.od;x.do=a.do}S.ri=0;kresliRadky()}kresli();window.scrollTo(0,0)}
   else{S.mes=$('datum').value.slice(0,7);if(S.novy.t==='vs')S.vsStroj=S.novy.k.split('|')[0];prepni(S.novy.t==='vp'?'tvp':'tvs')}};
 async function smazDen(){const vp=S.k==='VP',d=$('datum').value,tab=vp?'vp':'vs',klic=(vp?S.kdo:S.vsStroj)+'|'+d,ex=DB[tab][klic],zmena=vp?rozVP():rozVS();
   const co=await new Promise(res=>{modal(`<h3>Smazat den ${dTxt(d)}?</h3><p>${vp?'Výkaz práce':'Výkaz stroje '+esc(S.vsStroj)} – ${DNY[new Date(d+'T12:00').getDay()]} ${dTxt(d)}<br><b>${esc(popisDne(ex)).replace(/\n/g,'<br>')}</b></p><p>Zápis se smaže i z tabulky výkazu.</p>${zmena?'<button type="button" class="mini" id="sdVrat" style="width:100%;min-height:44px;margin-bottom:10px">Nemazat, jen vrátit uložený zápis</button>':''}<div class="mbtn"><button type="button" id="sdNe">Zrušit</button><button type="button" class="red" id="sdAno">Smazat zápis</button></div>`);
@@ -845,7 +856,7 @@ function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)||(!S.bezPred&&!NACTENO.has(S
       const u=ujeto(x),vy=j=>j==='km'&&u!=null?u:jeMn(x.mn)&&x.mj===j?+x.mn:'';J.forEach(j=>tot[j]+= +vy(j)||0);const w=i?'':we,mm=i?'':mc;
       rows+=rad([[i?'':`${d}. ${m}. ${y}`,'nw'+w],[esc(x.kli),'l'+w+nw],[(i?'<span class="sip">↳</span> ':'')+esc(spoj(x.zak,x.popis)),'l'+w+nw],[esc(x.od),'nw'+nw],[r&&r.roz&&x.od&&!x.do?'<span class="rozp">rozprac.</span>':esc(x.do),'nw'+nw],[r&&(!i||x.od)?hm(x.prest||0):'','nw'+nw],[h!=null?cz(h)+' hod':'','nw'],
         [cz(x.mth),'nw'+mm+nw],[cz(x.km),'nw'+mm+nw],[jeMn(x.tank)?cz(x.tank)+' l':'','nw'+nw],[esc(x.udr),'l'+nw],[esc(x.uod),'nw'],[esc(x.udo),'nw'],...J.map(j=>[vy(j)===''?'':cz(vy(j)),'nw'+nw]),[esc(x.zdroj),'l'+nw],[esc([u!=null?`Km ${cz(+x.kmod)}–${cz(+x.km)}`:'',x.pozn].filter(Boolean).join(' · ')),'l'+nw]],i?'navic':'')})}
-  const H1=['Den','Klient','Zakázka/popis práce','Od','Do','Přestávka','Nasazení','MTH','Km','Tankování'],H2=['Předmět','Od','Do',...J,'Zdroj','Poznámka k výkonu'],vU=VID.filter(c=>c>=10&&c<13),vV=VID.filter(c=>c>12);
+  const H1=['Den','Klient','Zakázka/popis práce','Od','Do','Přestávka','Nasazení','MTH','Km','Tankování'],H2=['Předmět','Od','Do',...J,jeDilna(stroj)?'Opravovaný stroj':'Zdroj','Poznámka k výkonu'],vU=VID.filter(c=>c>=10&&c<13),vV=VID.filter(c=>c>12);
   const css=VID.map((c,i)=>Z?`#v-tvs .ns.wide td:nth-child(${i+1}){text-align:${Z.a[c]};font-size:${Z.f[c]*1.25}px}`:'').join('');
   $('v-tvs').innerHTML=lista(`Měsíční přehled výkazu stroje včetně zápisů ostatních pracovníků.`,
      `<select id="vsSel" aria-label="Stroj">${VS_STROJE.map(v=>{const[val,t]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}"${val===stroj?' selected':''}>${esc(t)}</option>`}).join('')}</select>`)+
@@ -1059,7 +1070,7 @@ async function start(){
     JA=d.ja;if(!JA0)JA0=JA.j;S.kdo=JA.j;
     STROJE=d.stroje.map(x=>x.s===x.n?x.s:[x.s,x.n]);VS_STROJE=d.stroje.filter(x=>x.vs).map(x=>x.s===x.n?x.s:[x.s,x.n]);
     PREDVOLBA={};VOZ=new Set();d.stroje.forEach(x=>{if(x.mj)PREDVOLBA[x.s]=x.mj;if(x.voz)VOZ.add(x.s)});
-    ZAK=d.zakazky||[];KLI=d.klienti||[];ZDROJE=d.zdroje||[];if(Array.isArray(d.jednotky)&&d.jednotky.length)JEDN=d.jednotky;DRIVE=d.drive||DRIVE;ZAK_KLI=d.zakKli||{};VS2=!!d.radkyVS;VZOR=d.vzorVS||null;
+    ZAK=d.zakazky||[];KLI=d.klienti||[];ZDROJE=d.zdroje||[];if(Array.isArray(d.jednotky)&&d.jednotky.length)JEDN=d.jednotky;DRIVE=d.drive||DRIVE;ZAK_KLI=d.zakKli||{};if(d.stroje.some(q=>jeDilna(q.s))){if(!ZAK.some(z=>bez(z)===bez(DILNA.zak)))ZAK.push(DILNA.zak);if(!ZAK_KLI[DILNA.zak])ZAK_KLI[DILNA.zak]=DILNA.kli}VS2=!!d.radkyVS;VZOR=d.vzorVS||null;
     DB={vp:{},vs:d.vs||{},st:{open:{},archiv:d.st.archiv||[]}};NACTENO.clear();
     Object.keys(d.vp||{}).forEach(k=>DB.vp[S.kdo+'|'+k]=d.vp[k]);(d.nactenoVP||[]).forEach(m=>NACTENO.add('vp|'+m));(d.nacteno||[]).forEach(k=>NACTENO.add(k));
     const list=(d.st.otevrene||[]).slice();DIRTY.clear();
