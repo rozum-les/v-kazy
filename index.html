@@ -489,7 +489,9 @@ function navrhy(q){
 function kliNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];const add=(z,t)=>{if(z&&!seen.has(bez(z))&&(!Q||bez(z).includes(Q))){seen.add(bez(z));out.push([z,t])}};
   Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>{const r=DB.vs[k];if(r.kdo===S.kdo)radkyDne(r).forEach(x=>{if(Q||out.length<POUZITE)add(x.kli,'tvoje')})});
   KLI.forEach(z=>add(z,''));return out.slice(0,NAVRHU)}
-const kliKZak=z=>{for(const k of Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1]))){const x=radkyDne(DB.vs[k]).find(x=>x.kli&&bez(x.zak)===bez(z));if(x)return x.kli}return''};
+/* klient zakázky: z nastavení (list Zakázky), jinak podle posledního zápisu na stejnou zakázku */
+let ZAK_KLI={};
+const kliKZak=z=>{if(!bez(z))return'';const v=Object.keys(ZAK_KLI).find(k=>bez(k)===bez(z));if(v)return ZAK_KLI[v];for(const k of Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1]))){const x=radkyDne(DB.vs[k]).find(x=>x.kli&&bez(x.zak)===bez(z));if(x)return x.kli}return''};
 const ZDROJ0=['SECA','Depo','Synt','Dobruška','Kolín','Semtín','Teplárna','Brno','TDK','VEOLIA'];
 function zdrojNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];const add=(z,t)=>{z=String(z||'').trim();if(z&&!seen.has(bez(z))&&(!Q||bez(z).includes(Q))){seen.add(bez(z));out.push([z,t])}};
   Object.keys(DB.vs).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>radkyDne(DB.vs[k]).forEach(b=>{if(Q||out.length<POUZITE)add(b.zdroj,'tvoje')}));
@@ -512,7 +514,7 @@ document.addEventListener('touchstart',e=>{SUG_PRST=!!e.target.closest('.sugl');
 document.addEventListener('focusout',e=>{if(e.target.classList.contains('zak')){const inp=e.target,box=inp.nextElementSibling;setTimeout(()=>{if(document.activeElement===inp||SUG_PRST||Date.now()-SUG_KDY<500)return;box.classList.remove('on')},180)}});
 /* výběr až po klepnutí (click), ne při dotyku – jinak by nešlo seznam posouvat */
 document.addEventListener('mousedown',e=>{if(e.target.closest('.sugl'))e.preventDefault()});
-document.addEventListener('click',e=>{const b=e.target.closest('.sugl button');if(!b)return;const inp=b.parentNode.previousElementSibling;inp.value=b.dataset.z;b.parentNode.classList.remove('on');if(inp.id==='stObj')stVyberObj(b.dataset.z);if(inp.id==='vsZak'&&!$('vsKli').value){const k=kliKZak(b.dataset.z);if(k)$('vsKli').value=k}inp.dispatchEvent(new Event('change',{bubbles:true}));prepocet()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.sugl button');if(!b)return;const inp=b.parentNode.previousElementSibling;inp.value=b.dataset.z;b.parentNode.classList.remove('on');if(inp.id==='stObj')stVyberObj(b.dataset.z);if(inp.id==='vsZak')doplnKli(b.dataset.z);inp.dispatchEvent(new Event('change',{bubbles:true}));prepocet()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sugl.on').forEach(b=>b.classList.remove('on'))});
 
 /* ---------- formulář ---------- */
@@ -539,9 +541,14 @@ function sberVS(){for(const k in DEN)S.den[k]=$(DEN[k]).value.trim();const x=S.r
 function plnEd(){const x=S.radky[S.ri];if(!x)return;for(const k in POLE){const e=$(POLE[k]);if(e.classList.contains('cas'))setCas(e,x[k]);else e.value=x[k]??''}}
 const casR=x=>x.od?`${x.od.replace(/^0/,'')}–${x.do?x.do.replace(/^0/,''):'?'}`:'';
 const hodR=x=>hod(x.od,x.do,x.prest);
+/* po výběru zakázky se vyplní její klient; u neznámé zakázky se jen odstraní klient té předchozí */
+let ZAK_PRED='';
+function doplnKli(z){const k=kliKZak(z),p=$('vsKli').value.trim();if(k)$('vsKli').value=k;else if(p&&bez(p)===bez(kliKZak(ZAK_PRED)))$('vsKli').value='';ZAK_PRED=z}
+$('vsZak').addEventListener('focus',()=>{ZAK_PRED=$('vsZak').value});
+$('vsZak').addEventListener('change',()=>{const z=$('vsZak').value.trim();if(z&&!$('vsKli').value.trim()){const k=kliKZak(z);if(k){$('vsKli').value=k;prepocet()}}});
 function hlavaR(x,i){const h=hodR(x),u=ujeto(x),m=[jeMn(x.mth)?'MTH '+cz(+x.mth):'',u!=null?'ujeto '+cz(u)+' km':jeMn(x.km)?'stav '+cz(+x.km)+' km':'',jeMn(x.mn)&&!(u!=null&&x.mj==='km')?cz(+x.mn)+' '+(x.mj||''):'',jeMn(x.tank)?'nafta '+cz(+x.tank)+' l':''].filter(Boolean).join(' · ');
-  const co=[x.kli,spoj(x.zak,x.popis)].filter(Boolean).join(' · ');
-  return`<span class="c">${i+1}</span><span class="t">${esc(casR(x)||(plnyR(x)?'Bez času':'Nový výkon'))}</span><span class="h">${h!=null?cz(h)+' hod':''}</span><span class="p">${esc(co||'zatím nevyplněno')}${m?'<br>'+esc(m):''}${i!==S.ri&&S.radky.length>1&&chybiText(x,i)?`<br><b class="pov">chybí ${esc(chybiText(x,i))}</b>`:''}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>`}
+  const co=spoj(x.zak,x.popis),dal=[x.kli,m].filter(Boolean).join(' · ');
+  return`<span class="c">${i+1}</span><span class="t">${esc(casR(x)||(plnyR(x)?'Bez času':'Nový výkon'))}</span><span class="h">${h!=null?cz(h)+' hod':''}</span><span class="p">${esc(co||(dal?'':'zatím nevyplněno'))}${dal?(co?'<br>':'')+esc(dal):''}${i!==S.ri&&S.radky.length>1&&chybiText(x,i)?`<br><b class="pov">chybí ${esc(chybiText(x,i))}</b>`:''}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>`}
 function kresliRadky(){const ed=$('vsEd');$('vsSklad').appendChild(ed);if(S.ri>=S.radky.length)S.ri=S.radky.length-1;
   $('vsRadky').innerHTML=S.radky.map((x,i)=>`<div class="vyk${i===S.ri?' on':''}${S.radky.length===1?' sam':''}" data-i="${i}"><button type="button" class="vh" data-otv="${i}" aria-expanded="${i===S.ri}">${hlavaR(x,i)}</button>${i===S.ri?'<div class="vt"></div>':''}</div>`).join('');
   const t=document.querySelector('#vsRadky .vt');if(t){t.appendChild(ed);plnEd()}}
@@ -697,23 +704,24 @@ document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if
 function kontrola(){return stavFormu().chyba}
 let UKLADAM=false;
 /* ---------- povinné údaje ---------- */
+/* výkaz práce: zakázka nebo popis (po vyplnění jednoho štítek u druhého zmizí); výkaz stroje: zakázka, klient i popis */
 /* co výkon ve výkazu stroje potřebuje k uzavření dne: 1 = chybí, 0 = vyplněno, bez klíče = není potřeba */
 function povR(x,i){const o={},mnoz=x.mn!==''||i&&(x.zdroj||x.pozn||jeVoz()&&x.km!==''),cas=i===0||x.od||x.do||VS2&&!mnoz;
-  if(x.zak)o.zak=0;if(x.popis)o.popis=0;if(!x.zak&&!x.popis)o.zak=o.popis=1;
+  o.zak=x.zak?0:1;o.popis=x.popis||i&&!VS2?0:1;
   if(jeVoz()&&/\s[-–]$/.test(x.popis))o.popis=1;
+  o.kli=x.kli?0:1;
   if(cas){o.od=x.od?0:1;o.do=x.do?0:1}
   if(i&&!VS2)o.mn=mnoz?0:1;if(x.mn!==''&&!x.mj)o.mj=1;return o}
 /* MTH nebo km stačí v jednom výkonu dne */
 const povMth=()=>bezMth()?null:S.radky.some(x=>x.mth!==''||x.km!=='')?0:1;
-const chybiText=(x,i)=>{const o=povR(x,i),t=[];if(o.zak)t.push('zakázka nebo popis');else if(o.popis)t.push('cíl jízdy');if(o.od)t.push('čas od');if(o.do)t.push('čas do');if(o.mn)t.push('množství');if(o.mj)t.push('jednotka');return t.join(', ')};
+const chybiText=(x,i)=>{const o=povR(x,i),t=[];if(o.zak)t.push('zakázka');if(o.kli)t.push('klient');if(o.popis)t.push(x.popis?'cíl jízdy':'popis práce');if(o.od)t.push('čas od');if(o.do)t.push('čas do');if(o.mn)t.push('množství');if(o.mj)t.push('jednotka');return t.join(', ')};
 /* štítek k poli: 1 = červené „povinné“, 0 = zelená fajfka, jinak nic */
 function stitek(id,v,t){const e=$(id),l=document.querySelector(`label[for="${id}"]`)||e.previousElementSibling;if(!l)return;let p=l.querySelector('.pov');
   if(v!==0&&v!==1){if(p)p.remove()}else{if(!p){p=document.createElement('span');p.className='pov';l.append(p)}p.classList.toggle('ok',v===0);const n=v?(t||'povinné'):'✓';if(p.textContent!==n)p.textContent=n;p.title=v?'':'Vyplněno'}}
-const ZP='povinné – stačí jedno';
 function oznac(){const h=i=>$(i).value.trim()!=='';
-  if(S.k==='VP'){const a=h('vpZak'),b=h('vpPopis');stitek('vpZak',a?0:b?null:1,ZP);stitek('vpPopis',b?0:a?null:1,ZP);stitek('vpOd',h('vpOd')?0:1);stitek('vpDo',h('vpDo')?0:1)}
+  if(S.k==='VP'){const a=h('vpZak'),b=h('vpPopis');stitek('vpZak',a?0:b?null:1);stitek('vpPopis',b?0:a?null:1);stitek('vpOd',h('vpOd')?0:1);stitek('vpDo',h('vpDo')?0:1)}
   else if(S.k==='VS'){const x=S.radky[S.ri];if(!x)return;const o=povR(x,S.ri),m=povMth();
-    stitek('vsZak',o.zak,ZP);stitek('vsPopis',o.popis,o.zak?ZP:'doplňte cíl jízdy');stitek('vsOd',o.od);stitek('vsDo',o.do);stitek('vsMn',o.mn);
+    stitek('vsZak',o.zak);stitek('vsKli',o.kli);stitek('vsPopis',o.popis,x.popis?'doplňte cíl jízdy':'');stitek('vsOd',o.od);stitek('vsDo',o.do);stitek('vsMn',o.mn);
     stitek('vsMth',m===0?(x.mth!==''?0:null):m);stitek('vsKm',m===0?(x.km!==''?0:null):m)}
   else if(S.k==='ST'){const c=S.stMj==='hod.',v=h('stVyk'),t=h('stOd')&&h('stDo');stitek('stZak',h('stZak')?0:1);stitek('stStroj',h('stStroj')?0:1);stitek('stPopis',h('stPopis')?0:1);
     stitek('stOd',c?(h('stOd')?0:v?null:1):null);stitek('stDo',c?(h('stDo')?0:v?null:1):null);stitek('stVyk',!c&&S.stMj!=='den'?(v?0:1):null)}}
@@ -794,7 +802,7 @@ async function ulozDen(roz){if(UKLADAM)return;sberVS();const ch=kontrola();if(ch
   toast(bezSite?'Uloženo v zařízení – čeká na odeslání':roz?'Uloženo ✓ Den zůstává otevřený.':'Uloženo ✓ Den je uzavřený.',bezSite?'':'ok',bezSite?4000:2500)};
 $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b)return;$('ask').style.display='none';
   if(b.dataset.a==='vs'){S.k='VS';S.vsStroj=S.vpStroj;nactiVS();await dotahniVS();const a=DB.vp[S.kdo+'|'+$('datum').value];
-    if(a&&!S.radky.some(x=>x.zak)){const x=S.radky[0];x.zak=a.zak;x.popis=a.popis;if(!x.od){x.od=a.od;x.do=a.do}S.ri=0;kresliRadky()}kresli();window.scrollTo(0,0)}
+    if(a&&!S.radky.some(x=>x.zak)){const x=S.radky[0];x.zak=a.zak;x.popis=a.popis;if(!x.kli)x.kli=kliKZak(a.zak);if(!x.od){x.od=a.od;x.do=a.do}S.ri=0;kresliRadky()}kresli();window.scrollTo(0,0)}
   else{S.mes=$('datum').value.slice(0,7);if(S.novy.t==='vs')S.vsStroj=S.novy.k.split('|')[0];prepni(S.novy.t==='vp'?'tvp':'tvs')}};
 async function smazDen(){const vp=S.k==='VP',d=$('datum').value,tab=vp?'vp':'vs',klic=(vp?S.kdo:S.vsStroj)+'|'+d,ex=DB[tab][klic],zmena=vp?rozVP():rozVS();
   const co=await new Promise(res=>{modal(`<h3>Smazat den ${dTxt(d)}?</h3><p>${vp?'Výkaz práce':'Výkaz stroje '+esc(S.vsStroj)} – ${DNY[new Date(d+'T12:00').getDay()]} ${dTxt(d)}<br><b>${esc(popisDne(ex)).replace(/\n/g,'<br>')}</b></p><p>Zápis se smaže i z tabulky výkazu.</p>${zmena?'<button type="button" class="mini" id="sdVrat" style="width:100%;min-height:44px;margin-bottom:10px">Nemazat, jen vrátit uložený zápis</button>':''}<div class="mbtn"><button type="button" id="sdNe">Zrušit</button><button type="button" class="red" id="sdAno">Smazat zápis</button></div>`);
@@ -833,7 +841,7 @@ function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)||(!S.bezPred&&!NACTENO.has(S
   const sirka=c=>Z?Z.w[c]:c<13?SIR[c]:c<21+nj?60:c===21+nj?110:220,VID=SL.filter(c=>!(Z&&Z.h[c])),zb=(r,c)=>Z?`background:${Z.zb[r][c]};color:${Z.zp[r][c]};font-size:${Z.zf*1.25}px`:'';
   const rad=(C,cl)=>`<tr${cl?` class="${cl}"`:''}>${VID.map(c=>{const[h,k]=C[SL.indexOf(c)]||['',''];return`<td${k?` class="${k}"`:''}>${h}</td>`}).join('')}</tr>`;
   for(let d=1;d<=n;d++){const ds=y+'-'+pad(m)+'-'+pad(d),k=stroj+'|'+ds,r=DB.vs[k],dt=new Date(y,m-1,d),we=dt.getDay()%6===0?' we':'',nw=S.novy.k===k?' new':'',mc=(d===1||d===n)?' mth1':'';
-    (r?radkyDne(r):[PRAZDNY]).forEach((x,i)=>{const h=hodR(x);if(h)sh+=h;if(jeMn(x.tank))st+=+x.tank;if(jeMn(x.mth)){if(m1==null)m1=+x.mth;m2=+x.mth}if(jeMn(x.km)){if(k1==null)k1=+x.km;k2=+x.km}
+    (r?radkyDne(r):[PRAZDNY]).forEach((x,i)=>{const h=hodR(x);if(h)sh+=h;if(jeMn(x.tank))st+=+x.tank;if(jeMn(x.mth)){if(m1==null)m1=+x.mth;m2=+x.mth}if(jeMn(x.km)){if(k1==null)k1=ujeto(x)!=null?+x.kmod:+x.km;k2=+x.km}
       const u=ujeto(x),vy=j=>j==='km'&&u!=null?u:jeMn(x.mn)&&x.mj===j?+x.mn:'';J.forEach(j=>tot[j]+= +vy(j)||0);const w=i?'':we,mm=i?'':mc;
       rows+=rad([[i?'':`${d}. ${m}. ${y}`,'nw'+w],[esc(x.kli),'l'+w+nw],[(i?'<span class="sip">↳</span> ':'')+esc(spoj(x.zak,x.popis)),'l'+w+nw],[esc(x.od),'nw'+nw],[r&&r.roz&&x.od&&!x.do?'<span class="rozp">rozprac.</span>':esc(x.do),'nw'+nw],[r&&(!i||x.od)?hm(x.prest||0):'','nw'+nw],[h!=null?cz(h)+' hod':'','nw'],
         [cz(x.mth),'nw'+mm+nw],[cz(x.km),'nw'+mm+nw],[jeMn(x.tank)?cz(x.tank)+' l':'','nw'+nw],[esc(x.udr),'l'+nw],[esc(x.uod),'nw'],[esc(x.udo),'nw'],...J.map(j=>[vy(j)===''?'':cz(vy(j)),'nw'+nw]),[esc(x.zdroj),'l'+nw],[esc([u!=null?`Km ${cz(+x.kmod)}–${cz(+x.km)}`:'',x.pozn].filter(Boolean).join(' · ')),'l'+nw]],i?'navic':'')})}
@@ -1051,7 +1059,7 @@ async function start(){
     JA=d.ja;if(!JA0)JA0=JA.j;S.kdo=JA.j;
     STROJE=d.stroje.map(x=>x.s===x.n?x.s:[x.s,x.n]);VS_STROJE=d.stroje.filter(x=>x.vs).map(x=>x.s===x.n?x.s:[x.s,x.n]);
     PREDVOLBA={};VOZ=new Set();d.stroje.forEach(x=>{if(x.mj)PREDVOLBA[x.s]=x.mj;if(x.voz)VOZ.add(x.s)});
-    ZAK=d.zakazky||[];KLI=d.klienti||[];ZDROJE=d.zdroje||[];if(Array.isArray(d.jednotky)&&d.jednotky.length)JEDN=d.jednotky;DRIVE=d.drive||DRIVE;VS2=!!d.radkyVS;VZOR=d.vzorVS||null;
+    ZAK=d.zakazky||[];KLI=d.klienti||[];ZDROJE=d.zdroje||[];if(Array.isArray(d.jednotky)&&d.jednotky.length)JEDN=d.jednotky;DRIVE=d.drive||DRIVE;ZAK_KLI=d.zakKli||{};VS2=!!d.radkyVS;VZOR=d.vzorVS||null;
     DB={vp:{},vs:d.vs||{},st:{open:{},archiv:d.st.archiv||[]}};NACTENO.clear();
     Object.keys(d.vp||{}).forEach(k=>DB.vp[S.kdo+'|'+k]=d.vp[k]);(d.nactenoVP||[]).forEach(m=>NACTENO.add('vp|'+m));(d.nacteno||[]).forEach(k=>NACTENO.add(k));
     const list=(d.st.otevrene||[]).slice();DIRTY.clear();
