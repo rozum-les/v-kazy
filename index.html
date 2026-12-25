@@ -75,10 +75,9 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:2px;padding:8px 14px;font-size:15px;min-height:40px}
 .chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-/* povinné údaje: červený štítek a linka, dokud chybí; po vyplnění zelená fajfka */
-.pov{display:inline-block;font:600 12px/1.35 Inter,sans-serif;color:#fff;background:var(--err);border-radius:2px;padding:1px 7px;margin-left:6px;vertical-align:1px}
-.pov.ok{background:none;color:var(--ok);font-size:15px;line-height:1;padding:0;vertical-align:0}
-.povc input,.povc select,.povc button,input.povc,select.povc{border-bottom-color:var(--err)!important}
+/* povinné údaje: jemný štítek stejný jako „nepovinné“, jen v tlumené červené; po vyplnění fajfka */
+.pov{display:inline-block;font:500 12px/1.35 Inter,sans-serif;color:light-dark(#a3403b,#e8a5a0);background:light-dark(#f8eeed,#35211f);border-radius:2px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.pov.ok{background:none;color:var(--mut);font-size:14px;line-height:1;padding:0;vertical-align:0}
 .vh .pov{margin:4px 6px 0 0}
 .nep{font:500 12px Inter,sans-serif;color:var(--mut);background:var(--soft);border-radius:2px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 .fotky{display:flex;flex-wrap:wrap;gap:8px}
@@ -613,7 +612,7 @@ function prepocet(){sberVS();ukazDen();
   /* „Uložit“ nechá den otevřený, „Uložit a uzavřít den“ jde stisknout až s vyplněnými povinnými údaji; starší uzavřený den se jen opravuje */
   if(UKLADAM)return;const zav=plnyDen(ex)&&!ex.roz&&d!==dnes(),jde=!st.chyba&&!st.chybi.length;
   $('prubezne').classList.toggle('hide',zav);$('prubezne').textContent='Uložit';$('ulozit').textContent=zav?'Uložit změny':'Uložit a uzavřít den';$('ulozit').disabled=!jde;
-  $('barCh').classList.toggle('hide',jde);$('barCh').innerHTML=st.chyba?`<b>${esc(st.chyba)}</b>`:`K uzavření dne chybí: <b>${esc(st.chybi.join(S.k==='VS'&&S.radky.length>1?'; ':', '))}</b>`}
+  $('barCh').classList.toggle('hide',jde);$('barCh').innerHTML=st.chyba?`<b>${esc(st.chyba)}</b>`:`K uzavření dne chybí: ${esc(st.chybi.join(S.k==='VS'&&S.radky.length>1?'; ':', '))}`}
 function predMth(stroj,d,f='mth'){let b=null;for(const k in DB.vs){const[s,dd]=k.split('|');const r=DB.vs[k];if(s===stroj&&dd<d&&r[f]!==''&&r[f]!=null&&(!b||dd>b.d))b={d:dd,mth:+r[f]}}return b}
 ['vpPopis','vpPozn','vsMth','vsKm','vpZak','vsZak','vsKli','vsPopis','vsMn','vsTank','vsKmOd'].forEach(i=>$(i).addEventListener('input',prepocet));
 const isPdf=f=>String(f).startsWith('data:application/pdf');
@@ -709,9 +708,8 @@ const povMth=()=>bezMth()?null:S.radky.some(x=>x.mth!==''||x.km!=='')?0:1;
 const chybiText=(x,i)=>{const o=povR(x,i),t=[];if(o.zak)t.push('zakázka nebo popis');else if(o.popis)t.push('cíl jízdy');if(o.od)t.push('čas od');if(o.do)t.push('čas do');if(o.mn)t.push('množství');if(o.mj)t.push('jednotka');return t.join(', ')};
 /* štítek k poli: 1 = červené „povinné“, 0 = zelená fajfka, jinak nic */
 function stitek(id,v,t){const e=$(id),l=document.querySelector(`label[for="${id}"]`)||e.previousElementSibling;if(!l)return;let p=l.querySelector('.pov');
-  if(v!==0&&v!==1){if(p)p.remove()}else{if(!p){p=document.createElement('span');p.className='pov';l.append(p)}p.classList.toggle('ok',v===0);const n=v?(t||'povinné'):'✓';if(p.textContent!==n)p.textContent=n;p.title=v?'':'Vyplněno'}
-  (e.closest('.sug,.tm')||e).classList.toggle('povc',v===1)}
-const ZP='povinné – zakázka nebo popis';
+  if(v!==0&&v!==1){if(p)p.remove()}else{if(!p){p=document.createElement('span');p.className='pov';l.append(p)}p.classList.toggle('ok',v===0);const n=v?(t||'povinné'):'✓';if(p.textContent!==n)p.textContent=n;p.title=v?'':'Vyplněno'}}
+const ZP='povinné – stačí jedno';
 function oznac(){const h=i=>$(i).value.trim()!=='';
   if(S.k==='VP'){const a=h('vpZak'),b=h('vpPopis');stitek('vpZak',a?0:b?null:1,ZP);stitek('vpPopis',b?0:a?null:1,ZP);stitek('vpOd',h('vpOd')?0:1);stitek('vpDo',h('vpDo')?0:1)}
   else if(S.k==='VS'){const x=S.radky[S.ri];if(!x)return;const o=povR(x,S.ri),m=povMth();
