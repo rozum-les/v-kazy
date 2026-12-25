@@ -55,7 +55,7 @@ header h1.logo{flex:0 0 auto}header h1.logo svg{width:150px;height:auto;display:
 header select{margin-left:auto;flex:0 1 230px;min-width:0;background:#1f1f1f;border:1px solid #3c3c3c;border-radius:2px;padding:7px 8px;color:#fff;font-size:14px;max-width:230px}
 .testbar{background:#e2e2e2;color:#333;font-size:13px;padding:6px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .testbar button{border:0;background:#cfcfcf;border-radius:2px;padding:4px 10px;font-size:13px;color:#111}
-main{max-width:680px;margin:0 auto;padding:12px 12px 120px}
+main{max-width:680px;margin:0 auto;padding:12px 12px 156px}
 main.wide{max-width:1400px}
 .tabs{display:flex;gap:2px;margin:-12px -12px 0;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none;background:#111;box-shadow:0 0 0 100vmax #111;clip-path:inset(0 -100vmax)}.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:0 0 auto;position:relative;z-index:0;padding:8px 13px;border:0;background:none;font:600 16px var(--fn);color:#b8b8b8;min-height:44px}
@@ -75,6 +75,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{border:1px solid var(--line);background:var(--card);border-radius:2px;padding:8px 14px;font-size:15px;min-height:40px}
 .chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* povinné údaje: červený štítek a linka, dokud chybí; po vyplnění zelená fajfka */
+.pov{display:inline-block;font:600 12px/1.35 Inter,sans-serif;color:#fff;background:var(--err);border-radius:2px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.pov.ok{background:none;color:var(--ok);font-size:15px;line-height:1;padding:0;vertical-align:0}
+.povc input,.povc select,.povc button,input.povc,select.povc{border-bottom-color:var(--err)!important}
+.vh .pov{margin:4px 6px 0 0}
 .nep{font:500 12px Inter,sans-serif;color:var(--mut);background:var(--soft);border-radius:2px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 .fotky{display:flex;flex-wrap:wrap;gap:8px}
 .fotky .ft{position:relative;width:76px;height:76px;border-radius:2px;overflow:hidden;border:1px solid var(--line)}
@@ -97,6 +102,10 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .tm button{flex:0 0 44px;border:0;border-bottom:2px solid var(--linka);background:var(--krok);border-radius:2px;font:600 22px Inter,sans-serif;min-height:46px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:10px 12px;border-top:1px solid var(--line);z-index:6}
 .bar .in{max-width:680px;margin:0 auto;display:flex;gap:10px}
+.barch{max-width:680px;margin:0 auto 8px;font-size:13px;line-height:1.3;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.barch b{color:var(--err)}
+.btn.prub{--b:#6b6b6b;flex:0 1 auto;padding-inline:22px}
+.btn:disabled:not(.ukl){color:var(--mut)}.btn:disabled:not(.ukl)::before{background:var(--soft)}
+@media(max-width:480px){.bar .in{gap:4px}.bar .btn{font-size:16px;line-height:1.15;padding-inline:14px}.bar .btn.sec,.bar .btn.prub{padding-inline:16px}}
 .btn{--b:var(--acc);flex:1;position:relative;z-index:0;border:0;padding:12px 15px;font:600 19px var(--fn);background:none!important;color:#fff;min-height:54px}
 .btn::before{content:"";position:absolute;inset:0 7px;background:var(--b);transform:skewX(-14deg);z-index:-1}.btn:active::before{filter:brightness(.86)}
 .btn.sec{--b:var(--krok);flex:0 0 auto;color:var(--ink);padding:12px 24px}
@@ -128,6 +137,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 .vyk.sam{border:0;margin-top:0}.vyk.sam .vh{display:none}.vyk.sam .vt{padding:0}
 .vakce{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.vakce .mini{flex:1 1 140px;min-height:44px}
 #vsEd.stary .n2{display:none}
+#mthRow{align-items:end}
 #vsMn[readonly]{color:var(--mut)}
 #fVS .sum.cl{margin-top:16px}
 .add{width:100%;margin-top:12px;border:1px solid var(--linka);background:none;border-radius:2px;padding:12px;font-weight:600;color:var(--ink);min-height:48px}
@@ -246,7 +256,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
   <section id="v-tvs" class="hide"></section>
   <section id="v-tst" class="hide"></section>
 </main>
-<div class="bar" id="bar"><div class="in"><button class="btn sec" type="button" id="novy">Vymazat</button><button class="btn" type="button" id="ulozit">Uložit den</button></div></div>
+<div class="bar" id="bar"><div class="barch hide" id="barCh"></div><div class="in"><button class="btn sec" type="button" id="novy">Vymazat</button><button class="btn prub" type="button" id="prubezne">Uložit</button><button class="btn" type="button" id="ulozit">Uložit a uzavřít den</button></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
 <style>
@@ -531,7 +541,7 @@ const casR=x=>x.od?`${x.od.replace(/^0/,'')}–${x.do?x.do.replace(/^0/,''):'?'}
 const hodR=x=>hod(x.od,x.do,x.prest);
 function hlavaR(x,i){const h=hodR(x),u=ujeto(x),m=[jeMn(x.mth)?'MTH '+cz(+x.mth):'',u!=null?'ujeto '+cz(u)+' km':jeMn(x.km)?'stav '+cz(+x.km)+' km':'',jeMn(x.mn)&&!(u!=null&&x.mj==='km')?cz(+x.mn)+' '+(x.mj||''):'',jeMn(x.tank)?'nafta '+cz(+x.tank)+' l':''].filter(Boolean).join(' · ');
   const co=[x.kli,spoj(x.zak,x.popis)].filter(Boolean).join(' · ');
-  return`<span class="c">${i+1}</span><span class="t">${esc(casR(x)||(plnyR(x)?'Bez času':'Nový výkon'))}</span><span class="h">${h!=null?cz(h)+' hod':''}</span><span class="p">${esc(co||'zatím nevyplněno')}${m?'<br>'+esc(m):''}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>`}
+  return`<span class="c">${i+1}</span><span class="t">${esc(casR(x)||(plnyR(x)?'Bez času':'Nový výkon'))}</span><span class="h">${h!=null?cz(h)+' hod':''}</span><span class="p">${esc(co||'zatím nevyplněno')}${m?'<br>'+esc(m):''}${i!==S.ri&&S.radky.length>1&&chybiText(x,i)?`<br><b class="pov">chybí ${esc(chybiText(x,i))}</b>`:''}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>`}
 function kresliRadky(){const ed=$('vsEd');$('vsSklad').appendChild(ed);if(S.ri>=S.radky.length)S.ri=S.radky.length-1;
   $('vsRadky').innerHTML=S.radky.map((x,i)=>`<div class="vyk${i===S.ri?' on':''}${S.radky.length===1?' sam':''}" data-i="${i}"><button type="button" class="vh" data-otv="${i}" aria-expanded="${i===S.ri}">${hlavaR(x,i)}</button>${i===S.ri?'<div class="vt"></div>':''}</div>`).join('');
   const t=document.querySelector('#vsRadky .vt');if(t){t.appendChild(ed);plnEd()}}
@@ -591,14 +601,18 @@ function prepocet(){sberVS();ukazDen();
       else if(pr&&x.kmod!==''&&+x.kmod!==pr.mth)w=`Předchozí zapsaný stav je ${cz(pr.mth)} km (${dTxt(pr.d)})`+(+x.kmod>pr.mth?`, chybí ${cz(+x.kmod-pr.mth)} km.`:'.')}
     const nic=!jeVoz()&&!bezMth()&&!S.radky.some(x=>x.mth!==''||x.km!=='');$('mthRow').classList.toggle('hide',bezMth()&&$('vsMth').value===''&&$('vsKm').value==='');
     e.className='hint'+(w?' warn':'');e.textContent=[nic?'Vyplňte alespoň jeden údaj: MTH u stroje, km u vozidla.':'',c.join(' · '),w].filter(Boolean).join(' ')}
+  oznac();
   if(S.k==='ST'){stInfo();return}
   const k=S.k==='VP'?S.kdo+'|'+d:S.vsStroj+'|'+d,ex=(S.k==='VP'?DB.vp:DB.vs)[k];
   const st=stavFormu(),o=otevrenyDen(S.k==='VP'?'vp':'vs'),di=$('dnInfo');di.className='hint';
   if(o&&o.d!==d){di.className='hint warn';di.textContent=`Den ${dTxt(o.d)} není uzavřený. Před zápisem dalšího dne ho dokončete.`}
-  else if(ex&&ex.roz)di.textContent=st.chybi.length?`Rozpracovaný den. Pro uzavření doplňte ${st.chybi.join(' a ')}.`:'Rozpracovaný den. Všechny údaje jsou vyplněné, uložením se uzavře.';
-  else if(plnyDen(ex)){di.className='hint plny';di.innerHTML=`Den ${dTxt(d)} už je vyplněný<small>${esc(popisDne(ex)).replace(/\n/g,'<br>')}</small>`}
-  else di.textContent=st.chybi.length?`Bez zápisu. Dokud chybí ${st.chybi.join(' a ')}, uloží se den jako rozpracovaný.`:'Bez zápisu.';
-  $('ulozit').textContent=st.chybi.length?'Uložit rozpracované':ex&&ex.roz?'Uložit a uzavřít den':ex?'Uložit změny':'Uložit den'}
+  else if(ex&&ex.roz)di.textContent='Rozpracovaný den. Na konci dne ho uzavřete.';
+  else if(plnyDen(ex)){di.className='hint plny';di.innerHTML=`Den ${dTxt(d)} je uzavřený<small>${esc(popisDne(ex)).replace(/\n/g,'<br>')}</small>`}
+  else di.textContent='Bez zápisu.';
+  /* „Uložit“ nechá den otevřený, „Uložit a uzavřít den“ jde stisknout až s vyplněnými povinnými údaji; starší uzavřený den se jen opravuje */
+  if(UKLADAM)return;const zav=plnyDen(ex)&&!ex.roz&&d!==dnes(),jde=!st.chyba&&!st.chybi.length;
+  $('prubezne').classList.toggle('hide',zav);$('prubezne').textContent='Uložit';$('ulozit').textContent=zav?'Uložit změny':'Uložit a uzavřít den';$('ulozit').disabled=!jde;
+  $('barCh').classList.toggle('hide',jde);$('barCh').innerHTML=st.chyba?`<b>${esc(st.chyba)}</b>`:`K uzavření dne chybí: <b>${esc(st.chybi.join(S.k==='VS'&&S.radky.length>1?'; ':', '))}</b>`}
 function predMth(stroj,d,f='mth'){let b=null;for(const k in DB.vs){const[s,dd]=k.split('|');const r=DB.vs[k];if(s===stroj&&dd<d&&r[f]!==''&&r[f]!=null&&(!b||dd>b.d))b={d:dd,mth:+r[f]}}return b}
 ['vpPopis','vpPozn','vsMth','vsKm','vpZak','vsZak','vsKli','vsPopis','vsMn','vsTank','vsKmOd'].forEach(i=>$(i).addEventListener('input',prepocet));
 const isPdf=f=>String(f).startsWith('data:application/pdf');
@@ -681,20 +695,41 @@ $('datum').addEventListener('change',()=>{sberVS();zmenaDne()});
 document.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sberVS();S.k=b.dataset.k;
   if(S.k==='VS'){const a=DB.vp[S.kdo+'|'+$('datum').value];const st=a?a.stroj:S.vpStroj;if(st&&VS_STROJE.some(v=>(Array.isArray(v)?v[0]:v)===st)&&st!==S.vsStroj){zmenaStrojeVS(st);return}}kresli()};
 function kontrola(){return stavFormu().chyba}
-/* stav formuláře: chyba = nejde uložit vůbec; chybi = co chybí do uzavření dne (čas do, MTH nebo km) – bez toho se uloží rozpracovaný */
+let UKLADAM=false;
+/* ---------- povinné údaje ---------- */
+/* co výkon ve výkazu stroje potřebuje k uzavření dne: 1 = chybí, 0 = vyplněno, bez klíče = není potřeba */
+function povR(x,i){const o={},mnoz=x.mn!==''||i&&(x.zdroj||x.pozn||jeVoz()&&x.km!==''),cas=i===0||x.od||x.do||VS2&&!mnoz;
+  if(x.zak)o.zak=0;if(x.popis)o.popis=0;if(!x.zak&&!x.popis)o.zak=o.popis=1;
+  if(jeVoz()&&/\s[-–]$/.test(x.popis))o.popis=1;
+  if(cas){o.od=x.od?0:1;o.do=x.do?0:1}
+  if(i&&!VS2)o.mn=mnoz?0:1;if(x.mn!==''&&!x.mj)o.mj=1;return o}
+/* MTH nebo km stačí v jednom výkonu dne */
+const povMth=()=>bezMth()?null:S.radky.some(x=>x.mth!==''||x.km!=='')?0:1;
+const chybiText=(x,i)=>{const o=povR(x,i),t=[];if(o.zak)t.push('zakázka nebo popis');else if(o.popis)t.push('cíl jízdy');if(o.od)t.push('čas od');if(o.do)t.push('čas do');if(o.mn)t.push('množství');if(o.mj)t.push('jednotka');return t.join(', ')};
+/* štítek k poli: 1 = červené „povinné“, 0 = zelená fajfka, jinak nic */
+function stitek(id,v,t){const e=$(id),l=document.querySelector(`label[for="${id}"]`)||e.previousElementSibling;if(!l)return;let p=l.querySelector('.pov');
+  if(v!==0&&v!==1){if(p)p.remove()}else{if(!p){p=document.createElement('span');p.className='pov';l.append(p)}p.classList.toggle('ok',v===0);const n=v?(t||'povinné'):'✓';if(p.textContent!==n)p.textContent=n;p.title=v?'':'Vyplněno'}
+  (e.closest('.sug,.tm')||e).classList.toggle('povc',v===1)}
+const ZP='povinné – zakázka nebo popis';
+function oznac(){const h=i=>$(i).value.trim()!=='';
+  if(S.k==='VP'){const a=h('vpZak'),b=h('vpPopis');stitek('vpZak',a?0:b?null:1,ZP);stitek('vpPopis',b?0:a?null:1,ZP);stitek('vpOd',h('vpOd')?0:1);stitek('vpDo',h('vpDo')?0:1)}
+  else if(S.k==='VS'){const x=S.radky[S.ri];if(!x)return;const o=povR(x,S.ri),m=povMth();
+    stitek('vsZak',o.zak,ZP);stitek('vsPopis',o.popis,o.zak?ZP:'doplňte cíl jízdy');stitek('vsOd',o.od);stitek('vsDo',o.do);stitek('vsMn',o.mn);
+    stitek('vsMth',m===0?(x.mth!==''?0:null):m);stitek('vsKm',m===0?(x.km!==''?0:null):m)}
+  else if(S.k==='ST'){const c=S.stMj==='hod.',v=h('stVyk'),t=h('stOd')&&h('stDo');stitek('stZak',h('stZak')?0:1);stitek('stStroj',h('stStroj')?0:1);stitek('stPopis',h('stPopis')?0:1);
+    stitek('stOd',c?(h('stOd')?0:v?null:1):null);stitek('stDo',c?(h('stDo')?0:v?null:1):null);stitek('stVyk',!c&&S.stMj!=='den'?(v?0:1):null)}}
+document.getElementById('v-zapis').addEventListener('input',()=>oznac());document.getElementById('v-zapis').addEventListener('change',()=>oznac());
+/* stav formuláře: chyba = údaj je špatně a nejde uložit vůbec; chybi = co ještě chybí k uzavření dne (průběžně uložit jde i bez toho) */
 function stavFormu(){const d=$('datum').value,chybi=[];let chyba=null;const e=t=>{chyba=chyba||t};
   if(!d)e('Vyplňte datum.');else if(d>dnes())e('Datum je v budoucnu.');
-  if(S.k==='VP'){if(!$('vpOd').value)e('Vyplňte čas od.');if(!$('vpZak').value.trim()&&!$('vpPopis').value.trim())e('Vyplňte zakázku nebo popis práce.');
-    if(!$('vpDo').value)chybi.push('čas do');else if(hod($('vpOd').value,$('vpDo').value)>18)e('Doba přesahuje 18 hodin, zkontrolujte časy.')}
+  if(S.k==='VP'){if(!$('vpZak').value.trim()&&!$('vpPopis').value.trim())chybi.push('zakázka nebo popis');if(!$('vpOd').value)chybi.push('čas od');
+    if(!$('vpDo').value)chybi.push('čas do');else if($('vpOd').value&&hod($('vpOd').value,$('vpDo').value)>18)e('Doba přesahuje 18 hodin, zkontrolujte časy.')}
   else{sberVS();const R=S.radky,vic=R.length>1,st={mth:predMth(S.vsStroj,d,'mth'),km:predMth(S.vsStroj,d,'km')};st.mth=st.mth?st.mth.mth:null;st.km=st.km?st.km.mth:null;
     R.forEach((x,i)=>{if(i&&!plnyR(x))return;const u=vic?`Výkon ${i+1}: `:'',en=t=>e(u+(vic&&!/^Km/.test(t)?t[0].toLowerCase()+t.slice(1):t)),mnoz=x.mn!==''||i&&(x.zdroj||x.pozn||jeVoz()&&x.km!=='');
       if(jeVoz()&&jeMn(x.kmod)&&jeMn(x.km)&&+x.km<+x.kmod)en('Km do je nižší než Km od.');
-      if(!x.zak&&!x.popis)en('Vyplňte zakázku nebo popis práce.');
-      if(!x.od&&(i===0||x.do||VS2&&!mnoz))en('Vyplňte čas od.');
       if(i&&!VS2&&!mnoz)en('Vyplňte množství.');
       if(x.mn!==''&&!x.mj)en('Vyberte jednotku množství.');
-      if(x.od&&!x.do)chybi.push('čas do'+(vic?` u výkonu ${i+1}`:''));
-      if(jeVoz()&&/\s[-–]$/.test(x.popis))chybi.push('cíl jízdy'+(vic?` u výkonu ${i+1}`:''));
+      {const t=chybiText(x,i);if(t)chybi.push(vic?`výkon ${i+1} – ${t}`:t)}
       for(const[f,t]of[['mth','MTH'],['km','Km']]){if(x[f]==='')continue;if(st[f]!=null&&+x[f]<st[f])e(u+t+' je nižší než předchozí stav.');st[f]=+x[f]}});
     if(!bezMth()&&!R.some(x=>x.mth!==''||x.km!==''))chybi.push(jeVoz()?'Km do':'MTH nebo km')}
   return{chyba,chybi}}
@@ -705,7 +740,7 @@ function otevrenyDen(tab){
   return k?{tab,d:k.split('|')[1],stroj:k.split('|')[0]}:null}
 /* přepsání už vyplněného dne se vždy potvrzuje */
 function potvrdPrepis(ex,d){const vp=S.k==='VP',n=vp?{zak:$('vpZak').value.trim(),popis:$('vpPopis').value.trim(),od:$('vpOd').value,do:$('vpDo').value}:{radky:[{...S.radky[0],...S.den},...S.radky.slice(1)]};
-  return new Promise(res=>{modal(`<h3>Přepsat den ${dTxt(d)}?</h3><p>${vp?'Výkaz práce':'Výkaz stroje '+esc(S.vsStroj)} – ${DNY[new Date(d+'T12:00').getDay()]} ${dTxt(d)} už je vyplněný. Zkontrolujte datum.</p><p><b>Původní zápis</b><br>${esc(popisDne(ex)).replace(/\n/g,'<br>')}</p><p><b>Nový zápis</b><br>${esc(popisDne(n)).replace(/\n/g,'<br>')}</p><div class="mbtn"><button type="button" id="ppNe">Zrušit</button><button type="button" class="red" id="ppAno">Přepsat</button></div>`);
+  return new Promise(res=>{modal(`<h3>Přepsat den ${dTxt(d)}?</h3><p>${vp?'Výkaz práce':'Výkaz stroje '+esc(S.vsStroj)} – ${DNY[new Date(d+'T12:00').getDay()]} ${dTxt(d)} už je uzavřený. Zkontrolujte datum.</p><p><b>Původní zápis</b><br>${esc(popisDne(ex)).replace(/\n/g,'<br>')}</p><p><b>Nový zápis</b><br>${esc(popisDne(n)).replace(/\n/g,'<br>')}</p><div class="mbtn"><button type="button" id="ppNe">Zrušit</button><button type="button" class="red" id="ppAno">Přepsat</button></div>`);
     ZAVRENO=()=>res(false);$('ppAno').onclick=()=>{ZAVRENO=null;zavri();res(true)};$('ppNe').onclick=()=>zavri()})}
 /* před prvním zápisem v novém měsíci se potvrdí konečný stav MTH / km minulého měsíce (zapíše se do posledního dne = modré buňky) */
 function potvrdMesic(d){const st=S.vsStroj;if(bezMth())return Promise.resolve(true);
@@ -727,11 +762,15 @@ function blokDen(o){modal(`<h3>Neuzavřený den ${dTxt(o.d)}</h3><p>${o.tab==='v
   $('jdiDen').onclick=()=>{zavri();jdiNaDen(o)}}
 function jdiNaDen(o){S.k=o.tab==='vp'?'VP':'VS';if(o.stroj)S.vsStroj=o.stroj;$('datum').value=o.d;DATUM0=o.d;$('ask').style.display='none';nacti();kresli();window.scrollTo(0,0)}
 function otevriRozpracovany(){const o=otevrenyDen('vs')||otevrenyDen('vp');if(o&&o.d!==$('datum').value){jdiNaDen(o);toast(`Otevřen rozpracovaný den ${dTxt(o.d)}`,'',4500)}}
-$('ulozit').onclick=async()=>{if(S.k==='ST')return stUlozRadek();sberVS();const ch=kontrola();if(ch)return toast(ch,'err',3500);const d=$('datum').value;
-  const roz=stavFormu().chybi.length>0;{const o=otevrenyDen(S.k==='VP'?'vp':'vs');if(o&&o.d!==d)return blokDen(o)}
+/* k dnešnímu uzavřenému dni se jen přidaly další výkony, původní zůstaly beze změny */
+function jenPridano(ex){const a=radkyDne(ex).map(doForm),b=S.radky.map((x,i)=>i?x:{...x,...S.den});return b.length>a.length&&a.every((x,i)=>Object.keys(PRAZDNY).every(k=>k==='mj'&&x.mn===''||String(x[k])===String(b[i][k])))}
+$('prubezne').onclick=()=>ulozDen(true);$('ulozit').onclick=()=>S.k==='ST'?stUlozRadek():ulozDen(false);
+async function ulozDen(roz){if(UKLADAM)return;sberVS();const ch=kontrola();if(ch)return toast(ch,'err',3500);const d=$('datum').value;
+  if(S.k==='VP'?prazdnyVP(formVP()):prazdnyVS(formVS()))return toast('Zatím není co uložit.');
+  if(!roz&&stavFormu().chybi.length)return;{const o=otevrenyDen(S.k==='VP'?'vp':'vs');if(o&&o.d!==d)return blokDen(o)}
   {const ex=S.k==='VP'?DB.vp[S.kdo+'|'+d]:DB.vs[S.vsStroj+'|'+d];
-    if(plnyDen(ex)&&!ex.roz){if(S.k==='VP'?JSON.stringify(formVP())===SNAP.vp:JSON.stringify(formVS())===SNAP.vs)return toast('Zápis se nezměnil, není co ukládat.');
-      if(!await potvrdPrepis(ex,d))return}}
+    if(ex&&(!ex.roz||roz)&&(S.k==='VP'?JSON.stringify(formVP())===SNAP.vp:JSON.stringify(formVS())===SNAP.vs))return toast(ex.roz?'Všechno už je uložené.':'Zápis se nezměnil, není co ukládat.');
+    if(plnyDen(ex)&&!ex.roz&&!(S.k==='VS'&&d===dnes()&&jenPridano(ex))&&!await potvrdPrepis(ex,d))return}
   if(S.k==='VS'&&!await potvrdMesic(d))return;
   let p;
   if(S.k==='VP')p={akce:'ulozVP',tab:'vp',klic:S.kdo+'|'+d,popis:'Výkaz práce '+dTxt(d),data:{datum:d,r:{stroj:S.vpStroj,zak:$('vpZak').value.trim(),popis:$('vpPopis').value.trim(),od:$('vpOd').value,do:$('vpDo').value,tank:num($('vpTank').value),pozn:$('vpPozn').value.trim(),foto:S_FOTO.vp.slice(),roz}}};
@@ -741,15 +780,19 @@ $('ulozit').onclick=async()=>{if(S.k==='ST')return stUlozRadek();sberVS();const 
     p={akce:'ulozVS',tab:'vs',klic:S.vsStroj+'|'+d,popis:'Výkaz stroje '+S.vsStroj+' '+dTxt(d),data:{stroj:S.vsStroj,datum:d,r:{...den,mth:posledni(R,'mth'),km:posledni(R,'km'),pozn:$('vsPozn').value.trim(),foto:S_FOTO.vs.slice(),roz,
       vykony:R.map((x,i)=>({mn:x.mn,mj:x.mj,zdroj:x.zdroj,kli:i?x.kli:'',zak:i?x.zak:'',pozn:x.pozn})).filter(x=>x.mn!==''||x.zdroj||x.pozn),radky:R}}}}
   p.data.jako=JAKO;
-  const b=$('ulozit');b.disabled=true;b.innerHTML='<span class="toc"></span>Ukládám…';let bezSite=false;
+  const b=$(roz?'prubezne':'ulozit'),form=()=>JSON.stringify(p.tab==='vp'?formVP():formVS()),poslano=form();UKLADAM=true;['prubezne','ulozit','novy'].forEach(i=>$(i).disabled=true);
+  b.classList.add('ukl');b.innerHTML=`<span class="toc"></span>${roz?'Ukládám':'Uzavírám den'}…`;let bezSite=false;const konec=()=>{UKLADAM=false;b.classList.remove('ukl');['prubezne','ulozit','novy'].forEach(i=>$(i).disabled=false)};
   try{const r=await api(p.akce,p.data);DB[p.tab][p.klic]=r;if(p.tab==='vp')S_FOTO.vp=(r.foto||[]).slice();else S_FOTO.vs=(r.foto||[]).slice();kresliFoto(p.tab)}
-  catch(e){if(!e.sit){b.disabled=false;prepocet();return toast(e.message,'err',6000)}
+  catch(e){if(!e.sit){konec();prepocet();return toast(e.message,'err',6000)}
     bezSite=true;DB[p.tab][p.klic]=Object.assign({},p.data.r,{kdo:S.kdo,ceka:true});FRONTA=FRONTA.filter(x=>x.klic!==p.klic||x.akce!==p.akce);FRONTA.push(p);ulozFrontu()}
-  b.disabled=false;S.novy={t:p.tab,k:p.klic};if(p.tab==='vp')snapVP();else nactiVS();ulozKoncept();prepocet();
+  konec();S.novy={t:p.tab,k:p.klic};
+  /* co se mezitím dopsalo, zůstane ve formuláři jako neuložené */
+  if(p.klic===(p.tab==='vp'?S.kdo:S.vsStroj)+'|'+$('datum').value){if(form()!==poslano)SNAP[p.tab]=poslano;else if(p.tab==='vp')snapVP();else{const ri=S.ri;nactiVS();if(roz&&ri!==S.ri&&ri<S.radky.length){S.ri=ri;kresliRadky();kresli();snapVS()}}}
+  ulozKoncept();prepocet();
   const sv=VS_STROJE.some(v=>(Array.isArray(v)?v[0]:v)===S.vpStroj);const ask=$('ask');ask.style.display='block';
   const co=bezSite?'Uloženo v zařízení. Zápis se odešle automaticky po obnovení připojení.':S.k==='VP'?'Uloženo do výkazu práce.':`Uloženo do výkazu stroje ${esc(S.vsStroj)}.`;
   ask.innerHTML=S.k==='VP'?`${co} ${sv?'Chcete vyplnit i výkaz stroje '+esc(S.vpStroj)+' za stejný den?':''}<br>${sv?'<button type="button" data-a="vs">Ano, výkaz stroje '+esc(S.vpStroj)+'</button>':''}<button type="button" data-a="tab">Zobrazit v tabulce</button>`:`${co}<br><button type="button" data-a="tab">Zobrazit v tabulce</button>`;
-  toast(bezSite?'Uloženo v zařízení – čeká na odeslání':roz?'Uloženo jako rozpracovaný den':'Uloženo ✓',bezSite?'':'ok',bezSite||roz?4000:2500)};
+  toast(bezSite?'Uloženo v zařízení – čeká na odeslání':roz?'Uloženo ✓ Den zůstává otevřený.':'Uloženo ✓ Den je uzavřený.',bezSite?'':'ok',bezSite?4000:2500)};
 $('ask').onclick=async e=>{const b=e.target.closest('button');if(!b)return;$('ask').style.display='none';
   if(b.dataset.a==='vs'){S.k='VS';S.vsStroj=S.vpStroj;nactiVS();await dotahniVS();const a=DB.vp[S.kdo+'|'+$('datum').value];
     if(a&&!S.radky.some(x=>x.zak)){const x=S.radky[0];x.zak=a.zak;x.popis=a.popis;if(!x.od){x.od=a.od;x.do=a.do}S.ri=0;kresliRadky()}kresli();window.scrollTo(0,0)}
@@ -856,7 +899,7 @@ function kresliST(){const s=stz();drvKarta();
     $('stRadky').insertAdjacentHTML('beforeend',s.podpis?'<button type="button" class="btn stexp" id="stExp">Exportovat do PDF a nahrát na Drive</button>':'<div class="hint" style="margin-top:10px">Export do PDF bude dostupný po podpisu. <button type="button" class="mini" id="stExp">Exportovat bez podpisu</button></div>');$('stExp').onclick=stExportuj}
   if(s.radky.length>=ST_MAX)$('stRadky').insertAdjacentHTML('beforeend',`<div class="hint warn" style="margin-top:10px">Stazka je plná (${ST_MAX} řádků). Po podpisu a exportu pokračujte novou stazkou.</div>`);
   $('stFormH').textContent=S.stEdit!=null?`Úprava řádku ${dTxt(s.radky[S.stEdit].d)}`:'Nový řádek';
-  $('ulozit').textContent=S.stEdit!=null?'Uložit řádek':s.radky.length>=ST_MAX?'Stazka je plná':'Přidat řádek do stazky';$('novy').textContent=S.stEdit!=null?'Zrušit':'Vymazat';
+  $('prubezne').classList.add('hide');$('barCh').classList.add('hide');$('ulozit').disabled=false;$('ulozit').textContent=S.stEdit!=null?'Uložit řádek':s.radky.length>=ST_MAX?'Stazka je plná':'Přidat řádek do stazky';$('novy').textContent=S.stEdit!=null?'Zrušit':'Vymazat';
   stInfo()}
 function stInfo(){const s=stz(),d=$('datum').value;const n=s.radky.filter((r,i)=>r.d===d&&i!==S.stEdit).length;
   $('dnInfo').textContent=n?`Pro tento den ${n===1?'už je ve stazce 1 řádek':'už stazka obsahuje řádky ('+n+')'}.`:'Datum řádku stazky.';
