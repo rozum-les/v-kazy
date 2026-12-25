@@ -35,6 +35,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nac .in{max-width:360px}.nac b{display:block;font:600 18px var(--fn);margin:14px 0 6px}
 .nac .spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:#d0021b;border-radius:50%;margin:0 auto;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* točící se kolečko: aplikace pracuje (ukládání, mazání) */
+.toc{display:inline-block;width:1em;height:1em;border:.17em solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.13em;margin-right:.5em;animation:sp .8s linear infinite}
+.prace{display:flex;align-items:center;justify-content:center;gap:4px;padding:26px 8px;font:600 19px var(--fn)}.prace .toc{width:26px;height:26px;margin-right:12px;color:var(--err)}
 .nac button{margin-top:16px;border:0;border-radius:2px;padding:12px 18px;font-weight:700;background:#111;color:#fff}
 .ft.ul{display:flex;align-items:center;justify-content:center;background:var(--soft);font-size:12px;font-weight:700;color:var(--mut);cursor:pointer}
 .testbar.warn{background:#fff3cd;color:#5c4400}
@@ -738,7 +741,7 @@ $('ulozit').onclick=async()=>{if(S.k==='ST')return stUlozRadek();sberVS();const 
     p={akce:'ulozVS',tab:'vs',klic:S.vsStroj+'|'+d,popis:'Výkaz stroje '+S.vsStroj+' '+dTxt(d),data:{stroj:S.vsStroj,datum:d,r:{...den,mth:posledni(R,'mth'),km:posledni(R,'km'),pozn:$('vsPozn').value.trim(),foto:S_FOTO.vs.slice(),roz,
       vykony:R.map((x,i)=>({mn:x.mn,mj:x.mj,zdroj:x.zdroj,kli:i?x.kli:'',zak:i?x.zak:'',pozn:x.pozn})).filter(x=>x.mn!==''||x.zdroj||x.pozn),radky:R}}}}
   p.data.jako=JAKO;
-  const b=$('ulozit');b.disabled=true;b.textContent='Ukládám…';let bezSite=false;
+  const b=$('ulozit');b.disabled=true;b.innerHTML='<span class="toc"></span>Ukládám…';let bezSite=false;
   try{const r=await api(p.akce,p.data);DB[p.tab][p.klic]=r;if(p.tab==='vp')S_FOTO.vp=(r.foto||[]).slice();else S_FOTO.vs=(r.foto||[]).slice();kresliFoto(p.tab)}
   catch(e){if(!e.sit){b.disabled=false;prepocet();return toast(e.message,'err',6000)}
     bezSite=true;DB[p.tab][p.klic]=Object.assign({},p.data.r,{kdo:S.kdo,ceka:true});FRONTA=FRONTA.filter(x=>x.klic!==p.klic||x.akce!==p.akce);FRONTA.push(p);ulozFrontu()}
@@ -756,9 +759,10 @@ async function smazDen(){const vp=S.k==='VP',d=$('datum').value,tab=vp?'vp':'vs'
     ZAVRENO=()=>res('');$('sdNe').onclick=()=>zavri();for(const[i,v]of[['sdAno','smaz'],['sdVrat','vrat']])if($(i))$(i).onclick=()=>{ZAVRENO=null;zavri();res(v)}});
   if(!co)return;const znovu=()=>{vp?nactiVP():nactiVS();$('ask').style.display='none';ulozKoncept();kresli()};if(co==='vrat')return znovu();
   const p={akce:vp?'ulozVP':'ulozVS',tab,klic,popis:'Smazání '+dTxt(d),data:{stroj:S.vsStroj,datum:d,jako:JAKO,r:{...PRAZDNY,smazat:1,stroj:'',foto:[],vykony:[],radky:[{...PRAZDNY}],roz:false}}};
-  try{const r=await api(p.akce,p.data);if(r)DB[tab][klic]=r;else delete DB[tab][klic];if(r&&plnyDen(r)){znovu();return toast('Zápis se nepodařilo smazat.','err',5000)}
+  prace('Mažu zápis…');
+  try{const r=await api(p.akce,p.data);hotovo();if(r)DB[tab][klic]=r;else delete DB[tab][klic];if(r&&plnyDen(r)){znovu();return toast('Zápis se nepodařilo smazat.','err',5000)}
     znovu();toast('Zápis smazán ✓','ok')}
-  catch(e){if(!e.sit)return toast(e.message,'err',6000);
+  catch(e){hotovo();if(!e.sit)return toast(e.message,'err',6000);
     delete DB[tab][klic];FRONTA=FRONTA.filter(x=>x.klic!==klic||x.akce!==p.akce);FRONTA.push(p);ulozFrontu();znovu();toast('Bez připojení – z tabulky se zápis smaže po jeho obnovení.','',4500)}}
 $('novy').onclick=async()=>{if(S.k==='ST')return stNovy();if(plnyDen(S.k==='VP'?DB.vp[S.kdo+'|'+$('datum').value]:DB.vs[S.vsStroj+'|'+$('datum').value]))return smazDen();if((S.k==='VP'?rozVP():rozVS())&&!await volbaVymazat())return;['vpZak','vpPopis','vpOd','vpDo','vpTank','vpPozn','vsPozn'].forEach(i=>$(i).value='');S_FOTO={vp:[],vs:[]};kresliFoto('vp');kresliFoto('vs');S.radky=[novyR()];S.ri=0;denZ(null);kresliRadky();$('ask').style.display='none';kresli()};
 
@@ -888,7 +892,11 @@ $('stZVS').onclick=async()=>{const s=stz();if(!s.stroj||!s.zak){toast('Nejprve v
 /* podpis */
 function modal(h,wide){$('mbox').className='mbox'+(wide?' wide':'');$('mbox').innerHTML=h;$('modal').classList.add('on')}
 function volbaVymazat(){return new Promise(res=>{modal(`<h3>Vymazat formulář?</h3><p>Rozepsaný zápis se smaže. Uložené záznamy zůstanou beze změny.</p><div class="mbtn"><button type="button" id="vzNe">Zrušit</button><button type="button" class="red" id="vzAno">Vymazat</button></div>`);ZAVRENO=()=>res(false);$('vzAno').onclick=()=>{ZAVRENO=null;zavri();res(true)};$('vzNe').onclick=()=>{ZAVRENO=null;zavri();res(false)}})}
-const zavri=()=>{$('modal').classList.remove('on');if(ZAVRENO){const f=ZAVRENO;ZAVRENO=null;f()}};
+/* okno „pracuji“ nejde zavřít, dokud server neodpoví */
+let PRACE=false;
+function prace(t){PRACE=true;modal(`<div class="prace" role="status"><span class="toc"></span>${t}</div>`)}
+const hotovo=()=>{PRACE=false;zavri()};
+const zavri=()=>{if(PRACE)return;$('modal').classList.remove('on');if(ZAVRENO){const f=ZAVRENO;ZAVRENO=null;f()}};
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.x!==undefined)zavri()});
 function orez(c){const g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}if(x1<0)return c;const m=12,X=Math.max(0,x0-m),Y=Math.max(0,y0-m),W=Math.min(c.width,x1+m)-X,H=Math.min(c.height,y1+m)-Y,o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(c,X,Y,W,H,0,0,W,H);return o}
 function podpis(){const r=stz();
