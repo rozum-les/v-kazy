@@ -625,7 +625,7 @@ function prepocet(){sberVS();ukazDen();
   const st=stavFormu(),o=otevrenyDen(S.k==='VP'?'vp':'vs'),di=$('dnInfo');di.className='hint';
   if(o&&o.d!==d){di.className='hint warn';di.textContent=`Den ${dTxt(o.d)} není uzavřený. Před zápisem dalšího dne ho dokončete.`}
   else if(ex&&ex.roz)di.textContent='Rozpracovaný den. Na konci dne ho uzavřete.';
-  else if(plnyDen(ex)){di.className='hint plny';di.innerHTML=`Den ${dTxt(d)} je uzavřený<small>${esc(popisDne(ex)).replace(/\n/g,'<br>')}</small>`}
+  else if(plnyDen(ex)){di.className='hint plny';di.innerHTML=`Den ${dTxt(d)} je uzavřený<small>${esc(popisDne(ex)).replace(/\n/g,'<br>')}${S.k==='VS'&&ex.kdo&&ex.kdo!==S.kdo?'<br>Pracovník: '+esc(ex.kdo):''}</small>`}
   else di.textContent='Bez zápisu.';
   /* „Uložit“ nechá den otevřený, „Uložit a uzavřít den“ jde stisknout až s vyplněnými povinnými údaji; starší uzavřený den se jen opravuje */
   if(UKLADAM)return;const zav=plnyDen(ex)&&!ex.roz&&d!==dnes(),jde=!st.chyba&&!st.chybi.length;
@@ -848,22 +848,22 @@ function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)||(!S.bezPred&&!NACTENO.has(S
   for(const[f,g]of[['mth',v=>m1=v],['km',v=>k1=v]]){const q=predMth(stroj,y+'-'+pad(m)+'-01',f);if(q)g(q.mth)}S.bezPred=false;
   const J=JEDN,nj=J.length;J.forEach(j=>tot[j]=0);
   /* sloupce jako v Google tabulce; šířky, zarovnání, písmo a barvy záhlaví podle tabulky „VZOR – výkaz stroje“ */
-  const Z=VZOR&&VZOR.w&&VZOR.w.length===23+nj?VZOR:null,SL=[...Array(13).keys(),...Array(nj+2).keys()].map((x,i)=>i<13?i:21+x),SIR=[78,110,270,50,50,76,76,64,70,84,170,46,46];
-  const sirka=c=>Z?Z.w[c]:c<13?SIR[c]:c<21+nj?60:c===21+nj?110:220,VID=SL.filter(c=>!(Z&&Z.h[c])),zb=(r,c)=>Z?`background:${Z.zb[r][c]};color:${Z.zp[r][c]};font-size:${Z.zf*1.25}px`:'';
+  const Z=VZOR&&VZOR.w&&VZOR.w.length===23+nj?VZOR:null,KDO=15,SL=[0,KDO,...Array(12).keys(),...Array(nj+2).keys()].map((x,i)=>i<2?x:i<14?x+1:21+x),SIR=[78,110,270,50,50,76,76,64,70,84,170,46,46];
+  const sirka=c=>c===KDO?110:Z?Z.w[c]:c<13?SIR[c]:c<21+nj?60:c===21+nj?110:220,VID=SL.filter(c=>c===KDO||!(Z&&Z.h[c])),zb=(r,c)=>Z?`background:${Z.zb[r][c]};color:${Z.zp[r][c]};font-size:${Z.zf*1.25}px`:'';
   const rad=(C,cl)=>`<tr${cl?` class="${cl}"`:''}>${VID.map(c=>{const[h,k]=C[SL.indexOf(c)]||['',''];return`<td${k?` class="${k}"`:''}>${h}</td>`}).join('')}</tr>`;
   for(let d=1;d<=n;d++){const ds=y+'-'+pad(m)+'-'+pad(d),k=stroj+'|'+ds,r=DB.vs[k],dt=new Date(y,m-1,d),we=dt.getDay()%6===0?' we':'',nw=S.novy.k===k?' new':'',mc=(d===1||d===n)?' mth1':'';
     (r?radkyDne(r):[PRAZDNY]).forEach((x,i)=>{const h=hodR(x);if(h)sh+=h;if(jeMn(x.tank))st+=+x.tank;if(jeMn(x.mth)){if(m1==null)m1=+x.mth;m2=+x.mth}if(jeMn(x.km)){if(k1==null)k1=ujeto(x)!=null?+x.kmod:+x.km;k2=+x.km}
       const u=ujeto(x),vy=j=>j==='km'&&u!=null?u:jeMn(x.mn)&&x.mj===j?+x.mn:'';J.forEach(j=>tot[j]+= +vy(j)||0);const w=i?'':we,mm=i?'':mc;
-      rows+=rad([[i?'':`${d}. ${m}. ${y}`,'nw'+w],[esc(x.kli),'l'+w+nw],[(i?'<span class="sip">↳</span> ':'')+esc(spoj(x.zak,x.popis)),'l'+w+nw],[esc(x.od),'nw'+nw],[r&&r.roz&&x.od&&!x.do?'<span class="rozp">rozprac.</span>':esc(x.do),'nw'+nw],[r&&(!i||x.od)?hm(x.prest||0):'','nw'+nw],[h!=null?cz(h)+' hod':'','nw'],
+      rows+=rad([[i?'':`${d}. ${m}. ${y}`,'nw'+w],[i||!r?'':esc(r.kdo),'l'+w+nw],[esc(x.kli),'l'+w+nw],[(i?'<span class="sip">↳</span> ':'')+esc(spoj(x.zak,x.popis)),'l'+w+nw],[esc(x.od),'nw'+nw],[r&&r.roz&&x.od&&!x.do?'<span class="rozp">rozprac.</span>':esc(x.do),'nw'+nw],[r&&(!i||x.od)?hm(x.prest||0):'','nw'+nw],[h!=null?cz(h)+' hod':'','nw'],
         [cz(x.mth),'nw'+mm+nw],[cz(x.km),'nw'+mm+nw],[jeMn(x.tank)?cz(x.tank)+' l':'','nw'+nw],[esc(x.udr),'l'+nw],[esc(x.uod),'nw'],[esc(x.udo),'nw'],...J.map(j=>[vy(j)===''?'':cz(vy(j)),'nw'+nw]),[esc(x.zdroj),'l'+nw],[esc([u!=null?`Km ${cz(+x.kmod)}–${cz(+x.km)}`:'',x.pozn].filter(Boolean).join(' · ')),'l'+nw]],i?'navic':'')})}
-  const H1=['Den','Klient','Zakázka/popis práce','Od','Do','Přestávka','Nasazení','MTH','Km','Tankování'],H2=['Předmět','Od','Do',...J,jeDilna(stroj)?'Opravovaný stroj':'Zdroj','Poznámka k výkonu'],vU=VID.filter(c=>c>=10&&c<13),vV=VID.filter(c=>c>12);
+  const H1=['Den','Klient','Zakázka/popis práce','Od','Do','Přestávka','Nasazení','MTH','Km','Tankování'],H2=['Předmět','Od','Do',...J,jeDilna(stroj)?'Opravovaný stroj':'Zdroj','Poznámka k výkonu'],vU=VID.filter(c=>c>=10&&c<13),vV=VID.filter(c=>c>20);
   const css=VID.map((c,i)=>Z?`#v-tvs .ns.wide td:nth-child(${i+1}){text-align:${Z.a[c]};font-size:${Z.f[c]*1.25}px}`:'').join('');
   $('v-tvs').innerHTML=lista(`Měsíční přehled výkazu stroje včetně zápisů ostatních pracovníků.`,
      `<select id="vsSel" aria-label="Stroj">${VS_STROJE.map(v=>{const[val,t]=Array.isArray(v)?v:[v,v];return `<option value="${esc(val)}"${val===stroj?' selected':''}>${esc(t)}</option>`}).join('')}</select>`)+
    `${css?`<style>${css}</style>`:''}<div class="paper"><table class="ns wide" style="width:${sumA(VID.map(sirka))}px;--c1:${sirka(VID[0])}px"><colgroup>${VID.map(c=>`<col style="width:${sirka(c)}px">`).join('')}</colgroup>
-   <thead><tr>${VID.filter(c=>c<10).map(c=>`<th rowspan="2" style="${zb(0,c)}">${H1[c]}</th>`).join('')}${vU.length?`<th colspan="${vU.length}" style="${zb(0,10)}">Údržba/oprava</th>`:''}${vV.length?`<th colspan="${vV.length}" class="nove" style="${zb(0,21)}">Výkon</th>`:''}</tr>
-   <tr>${vU.concat(vV).map(c=>`<th${c>12?' class="nove"':''} style="${zb(1,c)}">${H2[SL.indexOf(c)-10]}</th>`).join('')}</tr></thead><tbody>${rows}
-   ${rad([['',''],['',''],['CELKEM',''],['',''],['',''],['',''],[cz(sh)+' hod','nw'],[m1!=null&&m2!=null?cz(m2-m1):'','nw'],[k1!=null&&k2!=null?cz(k2-k1):'','nw'],[cz(st)+' l','nw'],['',''],['',''],['',''],...J.map(j=>[tot[j]?cz(tot[j]):'','nw']),['',''],['','']],'vcel')}</tbody></table></div>
+   <thead><tr>${VID.filter(c=>c<10||c===KDO).map(c=>`<th rowspan="2" style="${zb(0,c===KDO?0:c)}">${c===KDO?'Pracovník':H1[c]}</th>`).join('')}${vU.length?`<th colspan="${vU.length}" style="${zb(0,10)}">Údržba/oprava</th>`:''}${vV.length?`<th colspan="${vV.length}" class="nove" style="${zb(0,21)}">Výkon</th>`:''}</tr>
+   <tr>${vU.concat(vV).map(c=>`<th${c>12?' class="nove"':''} style="${zb(1,c)}">${H2[SL.indexOf(c)-11]}</th>`).join('')}</tr></thead><tbody>${rows}
+   ${rad([['',''],['',''],['',''],['CELKEM',''],['',''],['',''],['',''],[cz(sh)+' hod','nw'],[m1!=null&&m2!=null?cz(m2-m1):'','nw'],[k1!=null&&k2!=null?cz(k2-k1):'','nw'],[cz(st)+' l','nw'],['',''],['',''],['',''],...J.map(j=>[tot[j]?cz(tot[j]):'','nw']),['',''],['','']],'vcel')}</tbody></table></div>
    <p class="legend">Barvy:<i style="background:#fefc7e"></i>víkend<i style="background:#76d6ff"></i>MTH a km první a poslední den<i style="background:#d5d5d5"></i>CELKEM.</p>`;
   {const t=document.querySelector('#v-tvs .ns.wide');if(t&&t.tHead){t.style.setProperty('--h1',t.tHead.rows[0].getBoundingClientRect().height+'px')}}
   $('mes').onchange=e=>{S.mes=e.target.value;tvs()};$('vsSel').onchange=e=>{zmenaStrojeVS(e.target.value);tvs()}}
