@@ -1,6 +1,6 @@
 /* Výkazy ROZUM – aplikace uložená v telefonu, aby se otevřela i bez signálu.
    Při každé změně aplikace zvyš VERZE, telefony si pak stáhnou novou verzi. */
-const VERZE = 'vykazy-2026-12-25i';
+const VERZE = 'vykazy-2026-12-26a';
 const SOUBORY = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,11 +17,15 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin === location.origin) {
     if (u.pathname.includes('/finance/')) return;       // ROZUM Finance má vlastní sw.js
-    // aplikace: nejdřív zkusit novou verzi ze sítě, bez signálu uložená
-    e.respondWith(fetch(r).then(res => {
+    // aplikace: nejdřív zkusit novou verzi ze sítě; bez signálu nebo při slabém signálu (4 s) uložená
+    const zeSite = fetch(r).then(res => {
       if (res.ok) { const k = res.clone(); caches.open(VERZE).then(c => c.put(r, k)); }
       return res;
-    }).catch(() => caches.match(r, { ignoreSearch: true }).then(x => x || caches.match('index.html'))));
+    });
+    const ulozena = () => caches.match(r, { ignoreSearch: true }).then(x => x || (r.mode === 'navigate' ? caches.match('index.html') : undefined));
+    e.respondWith(Promise.race([zeSite, new Promise((_, ne) => setTimeout(() => ne(new Error('pomalé')), 4000))])
+      .catch(() => ulozena().then(x => x || zeSite)));
+    e.waitUntil(zeSite.catch(() => {}));
     return;
   }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
