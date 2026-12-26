@@ -1,10 +1,10 @@
 /* Výkazy ROZUM – aplikace uložená v telefonu, aby se otevřela i bez signálu.
    Při každé změně aplikace zvyš VERZE, telefony si pak stáhnou novou verzi. */
-const VERZE = 'vykazy-2026-12-26a';
+const VERZE = 'vykazy-2026-12-26n';
 const SOUBORY = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERZE).then(c => c.addAll(SOUBORY)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERZE).then(c => c.addAll(SOUBORY.map(x => new Request(x, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -19,10 +19,10 @@ self.addEventListener('fetch', e => {
     if (u.pathname.includes('/finance/')) return;       // ROZUM Finance má vlastní sw.js
     // aplikace: nejdřív zkusit novou verzi ze sítě; bez signálu nebo při slabém signálu (4 s) uložená
     const zeSite = fetch(r).then(res => {
-      if (res.ok) { const k = res.clone(); caches.open(VERZE).then(c => c.put(r, k)); }
+      if (res.ok) { const k = res.clone(); caches.open(VERZE).then(c => c.put(r.mode === 'navigate' ? 'index.html' : r, k)); }
       return res;
     });
-    const ulozena = () => caches.match(r, { ignoreSearch: true }).then(x => x || (r.mode === 'navigate' ? caches.match('index.html') : undefined));
+    const ulozena = () => caches.open(VERZE).then(c => r.mode === 'navigate' ? c.match('index.html') : c.match(r, { ignoreSearch: true }));
     e.respondWith(Promise.race([zeSite, new Promise((_, ne) => setTimeout(() => ne(new Error('pomalé')), 4000))])
       .catch(() => ulozena().then(x => x || zeSite)));
     e.waitUntil(zeSite.catch(() => {}));
