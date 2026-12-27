@@ -389,7 +389,7 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 .nov .btn{flex:1;min-width:0;min-height:54px;border-radius:27px;padding:0 12px;font:600 17px Inter,sans-serif;z-index:auto;background:#d0021b!important;color:#fff;box-shadow:none}.nov .btn::before{display:none}.nov .btn:active{transform:scale(.98)}
 .nov .bar .btn.prub{flex:0 0 auto;padding:0 24px;color:var(--ink);background:light-dark(#0000000f,#ffffff1a)!important}.nov .bar .btn[data-zb]{background:light-dark(#1d1d1b,#f3f2ee)!important;color:light-dark(#fff,#1d1d1b)}
 .nov .btn:disabled:not(.ukl){background:var(--krok)!important;color:var(--mut);box-shadow:none}
-.nov .btn.sec#novy{display:block;width:auto;min-height:44px;margin:6px auto 4px;background:none!important;box-shadow:none;color:var(--mut);font:500 15px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.nov .bar .in{flex-wrap:wrap}.nov .btn.sec#novy{display:block;flex:0 0 auto;width:auto;margin:0;padding:0 22px;color:var(--ink);background:light-dark(#0000000f,#ffffff1a)!important}.nov #novy.hide{display:none!important}.nov #novy[aria-disabled=true]{opacity:.42}/* na telefonu jsou tři tlačítka ve dvou řadách, ať se texty vejdou */@media(max-width:519px){.nov .bar .in:has(#prubezne:not(.hide)) :is(#novy,#prubezne){flex:1 1 calc(50% - 5px)!important}.nov .bar .in:has(#prubezne:not(.hide)) #ulozit{flex:1 1 100%}}
 .nPis #nDok{transform:translateY(170px);opacity:0}.nPis::after{opacity:0}
 /* karty a pole */
 .nov .card,.nov .hist,.nov .drvcard{border:0;border-radius:18px;margin:0 0 12px;padding:16px;width:100%}.nov .card h3,.nov .hist h3{font-size:18px;padding-left:16px}.nov .card h3::before,.nov .hist h3::before{left:2px;top:.2em;width:6px;height:.82em}
@@ -447,6 +447,7 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nov{--sk:var(--card)}}
 #dnInfo:empty{display:none}
 #verze{display:none}
+@media(max-width:380px){.nov .bar .btn{font-size:16px;padding-left:8px;padding-right:8px}.nov .btn.sec#novy{padding:0 14px}}
 
 </style>
 <script>
@@ -1210,9 +1211,9 @@ document.querySelector('header').insertAdjacentHTML('afterend','<div class="nTit
 document.body.insertAdjacentHTML('beforeend',`<nav id="nDok" aria-label="Hlavní nabídka"><i class="nz"></i>${[['VP','Výkaz práce'],['VS','Výkaz stroje'],['ST','Stazka'],['PR','Náhledy']].map(([k,t])=>`<button type="button" data-n="${k}">${nik(k)}<span>${t}</span></button>`).join('')}</nav>`);
 /* pruh posledních dní místo pole s datem; kalendář zůstává pro starší dny */
 $('datum').closest('.card').classList.add('nDat');$('datum').closest('.card').insertAdjacentHTML('afterbegin',`<div class="nDh"><b id="nDt"></b><label class="nKal" title="Vybrat starší den">${nik('kal',22)}<span>Kalendář</span></label></div><div class="nTyd" id="nTyd" role="group" aria-label="Poslední dny"></div>`);document.querySelector('.nKal').append($('datum'));
-/* uložení je pevnou součástí stránky: u výkazů hned pod zápisem, u stazky na konci karty Přidat řádky; pod ním je odpověď po uložení a mazání */
-$('verze').before($('bar'),$('ask'),$('novy'));
-const nUloz=()=>{const b=$('bar'),st=S.k==='ST',f=$('stForm'),v=st&&!f.classList.contains('hide');if(v){if(b.parentNode!==f||b.nextElementSibling!==$('novy'))f.append(b,$('novy'))}else{const p=st?nRad:$('fST');if(b.previousElementSibling!==p)p.after(b,$('ask'),$('novy'))}};
+/* tlačítka jsou pevnou součástí stránky: u výkazů hned pod zápisem, u stazky na konci karty Přidat řádky; pod nimi je odpověď po uložení */
+$('verze').before($('bar'),$('ask'));$('prubezne').before($('novy'));
+const nUloz=()=>{const b=$('bar'),st=S.k==='ST',f=$('stForm'),v=st&&!f.classList.contains('hide');if(v){if(b.parentNode!==f||b.nextElementSibling)f.append(b)}else{const p=st?nRad:$('fST');if(b.previousElementSibling!==p)p.after(b,$('ask'))}};
 new MutationObserver(()=>{const a=$('ask');if(a.style.display==='block'&&a.offsetParent)setTimeout(()=>a.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),60)}).observe($('ask'),{attributes:true,attributeFilter:['style']});
 document.querySelector('.card:has(>#vpTank)')?.classList.add('nDop');
 /* státní svátky: v pruhu dní i v přehledu se berou jako volno */
@@ -1230,11 +1231,11 @@ function nTlac(){const b=$('ulozit');delete b.dataset.zb;if(UKLADAM)return;if(S.
   b.disabled=false;b.dataset.zb=1;b.textContent=st.chyba?'Zkontrolovat zápis':`Zbývá doplnit ${n} ${n===1?'údaj':n<5?'údaje':'údajů'}`}
 $('ulozit').addEventListener('click',e=>{if(!e.currentTarget.dataset.zb)return;e.stopImmediatePropagation();e.preventDefault();if(S.k==='ST')return nStCh();const st=stavFormu();if(st.chyba)toast(st.chyba,'err',3500);
   if(S.k==='VS'&&S.ri<0){S.ri=0;kresliRadky();kresli()}const F=$(S.k==='VP'?'fVP':'fVS'),p=[...F.querySelectorAll('.pov:not(.ok)')].find(x=>x.offsetParent);if(!p)return;const l=p.closest('label')||p.parentElement,c=l.closest('.row>div')||l;l.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});for(const x of[l,l.nextElementSibling]){if(!x)continue;x.classList.remove('nBlik');void x.offsetWidth;x.classList.add('nBlik')}},true);
-/* „Vymazat“ je vidět, jen když je co mazat; pokaždé se zeptá, řekne, že je hotovo, a vrátí na začátek zápisu */
+/* „Vymazat“ se vždy zeptá, řekne, že je hotovo, a vrátí na začátek zápisu; když není co mazat, je zašedlé a po ťuknutí to napíše */
 const nRad1=()=>S.stEdit!=null||['stPopis','stOd','stDo','stVyk','stSazba'].some(i=>$(i).value!=='')||S.stPrest!==60||S.stMj!=='hod.',
  nRoz=()=>S.k==='ST'?nRad1():!!(S.k==='VP'?rozVP():rozVS()),nUlo=()=>S.k!=='ST'&&plnyDen(S.k==='VP'?DB.vp[S.kdo+'|'+$('datum').value]:DB.vs[S.vsStroj+'|'+$('datum').value]),
- nVym=()=>$('novy').classList.toggle('hide',S.k==='ST'?NZ.m!=='r'||!nRad1():!nRoz()&&!nUlo());
-{const n0=$('novy').onclick;$('novy').onclick=async()=>{const st=S.k==='ST',ed=st&&S.stEdit!=null;if(!st&&nUlo())return n0();if(st){if(!ed&&!await volbaVymazat())return;stNovy();nSt()}else{await n0();if(nRoz())return}
+ nVym=()=>{const b=$('novy'),nic=!nRoz()&&!nUlo();b.classList.toggle('hide',S.k==='ST'&&NZ.m!=='r');b.setAttribute('aria-disabled',nic)};
+{const n0=$('novy').onclick;$('novy').onclick=async()=>{const st=S.k==='ST',ed=st&&S.stEdit!=null;if($('novy').getAttribute('aria-disabled')==='true')return toast('Není co mazat, zápis je prázdný.');if(!st&&nUlo())return n0();if(st){if(!ed&&!await volbaVymazat())return;stNovy();nSt()}else{await n0();if(nRoz())return}
   ulozKoncept();nVym();toast(ed?'Úprava zrušena, řádek zůstal beze změny.':'Vymazáno ✓','ok');(st?$('stForm'):document.querySelector('.nTit')).scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 for(const u of['input','change','click'])$('stForm').addEventListener(u,()=>setTimeout(()=>S.k==='ST'&&nVym(),0));
 function nPo(){const pr=S.tab!=='zapis',k=pr?'PR':S.k,t=pr?'Náhledy':N_T[S.k];$('nTit').textContent=t;document.querySelector('#nHor b').textContent=t;document.querySelectorAll('#nDok button').forEach((b,i)=>{const a=b.dataset.n===k;a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(a)$('nDok').style.setProperty('--n',i)});
@@ -1310,7 +1311,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-27b';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-27c';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1()),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
