@@ -167,6 +167,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 
     <div id="fVP">
       <div class="card">
+        <h3>Základní údaje</h3>
         <label class="l first">Stroj</label><select id="vpStroj" aria-label="Stroj"></select>
         <label class="l" for="vpZak">Zakázka</label>
         <div class="sug"><input id="vpZak" class="zak" autocomplete="off" placeholder="Vyberte ze seznamu nebo napište"><div class="sugl"></div></div>
@@ -175,14 +176,16 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <div class="sum"><span>Nasazení</span><span id="vpH">–</span></div>
       </div>
       <div class="card">
-        <label class="l first" for="vpTank">Tankování mimo vlastní stroj (l) <span class="nep">nepovinné</span></label><input type="number" inputmode="decimal" id="vpTank" min="0">
-        <label class="l" for="vpPozn">Poznámka <span class="nep">nepovinné</span></label><input id="vpPozn" placeholder="např. auto, jiný stroj..">
+        <h3>Doplňující údaje <span class="nep">nepovinné</span></h3>
+        <label class="l first" for="vpTank">Tankování mimo vlastní stroj (l)</label><input type="number" inputmode="decimal" id="vpTank" min="0">
+        <label class="l" for="vpPozn">Poznámka</label><input id="vpPozn" placeholder="např. auto, jiný stroj..">
         <div class="fotky hide" id="vpFoto"></div><!-- fotky vypnuté 23. 12. 2026: zpět smazáním „hide“ -->
       </div>
     </div>
 
     <div id="fVS" class="hide">
       <div class="card">
+        <h3>Základní údaje</h3>
         <label class="l first" for="vsStroj">Stroj</label><select id="vsStroj" aria-label="Stroj"></select>
         <div id="vsRadky"></div>
         <button type="button" class="add" id="pridat">+ Přidat další výkon</button>
@@ -210,11 +213,12 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
           <div class="hint" id="mthInfo"></div>
         </div>
         <div id="vsMnoz"><h4>Množství <span class="nep">nepovinné</span></h4>
-        <label class="l">Jednotka</label><div class="chips" id="vsMj" role="group" aria-label="Jednotka"></div></div>
+        <div id="vsMjS"><label class="l">Jednotka</label><div class="chips" id="vsMj" role="group" aria-label="Jednotka"></div></div><div class="jmr hide" id="vsJe" role="group" aria-label="Množství podle jednotek"></div></div>
         <div class="row" id="vsMnR" style="margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)"><div><label class="l first" for="vsMn" id="vsMnL">Množství</label><input id="vsMn" type="number" inputmode="decimal"></div>
-        <div id="vsZdrojP"><label class="l first" for="vsZdroj" id="vsZdrojL">Zdroj</label><div class="sug"><input id="vsZdroj" class="zak" data-src="zdroj" autocomplete="off" placeholder="např. SECA, Depo"><div class="sugl"></div></div></div></div>
-        <div class="row hide" id="vsDlR" style="margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div><label class="l first" for="vsDl">Dodací list č.</label><input id="vsDl" autocomplete="off" maxlength="80"></div>
-        <div><label class="l first" for="vsFoI">Fotka</label><label class="fopr" id="vsFoP">+ Přidat fotku<input type="file" accept="image/*" multiple id="vsFoI"></label></div></div>
+        <div id="vsZdrojP"><label class="l first" for="vsZdroj" id="vsZdrojL">Zdroj</label><div class="sug"><input id="vsZdroj" class="zak" data-src="zdroj" autocomplete="off" placeholder="např. SECA"><div class="sugl"></div></div></div></div>
+        <div class="row hide" id="vsDlR" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))"><div><label class="l first" for="vsDl">Dodací list č.</label><input id="vsDl" autocomplete="off" maxlength="80"></div>
+        </div>
+        <label class="fopr hide" id="vsFoP">+ Přidat fotku<input type="file" accept="image/*" multiple id="vsFoI"></label>
         <div class="fotky fovy" id="vsFo"></div>
         <label class="l" for="vsVpozn">Poznámka k výkonu</label><input id="vsVpozn" placeholder="např. náklad, druh materiálu">
         <div class="vakce" id="vsAkce"><button type="button" class="mini" id="vsOdebrat">Odebrat výkon</button><button type="button" class="mini" id="vsSbalit">Sbalit výkon</button></div>
@@ -397,14 +401,14 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 .nPis #nDok{transform:translateY(170px);opacity:0}.nPis::after{opacity:0}
 /* karty a pole */
 .nov .card,.nov .hist,.nov .drvcard{border:0;border-radius:18px;margin:0 0 12px;padding:16px;width:100%}.nov .card h3,.nov .hist h3{font-size:18px;padding-left:16px}.nov .card h3::before,.nov .hist h3::before{left:2px;top:.2em;width:6px;height:.82em}
-.nov label.l{position:relative;font-size:15px;line-height:20px;font-weight:600;color:var(--ink);margin:16px 0 6px;padding-left:10px}.nov label.l::before{content:"";position:absolute;left:2px;top:4px;width:2px;height:12px;background:light-dark(#d0021b99,#ff5a6680);transform:skewX(-14deg)}.nov .card>label.l:first-child,.nov .card .first{margin-top:0}
+.nov label.l{position:relative;font-size:15px;line-height:20px;font-weight:600;color:var(--ink);margin:16px 0 6px;padding-left:2px}.nov .card>label.l:first-child,.nov .card .first{margin-top:0}
 .nov :is(input:not([type=checkbox]),select,textarea){border:1px solid transparent;border-radius:12px;min-height:50px;font-size:17px;padding:11px 14px;background-color:var(--pole)}
 .nov :is(input,select,textarea):focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 .5px var(--ink)}
 .nov select{appearance:none;-webkit-appearance:none;padding-right:38px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='16' fill='none' stroke='%238a8880' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 6 3.5-3.5L9.5 6M2.5 10l3.5 3.5L9.5 10'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
 .nov .pov{background:none;padding:0;margin-left:7px;font-size:13px;color:light-dark(#b3372f,#f0a09b)}.nov .pov.ok{color:light-dark(#2f7d46,#7cc492);font-size:15px}.nov .nep{background:none;padding:0;margin-left:7px;font-size:13px}
 .nBlik{animation:nBl 1.5s}@keyframes nBl{0%,60%{box-shadow:0 0 0 6px color-mix(in srgb,#d0021b 16%,transparent);background-color:color-mix(in srgb,#d0021b 9%,var(--card));border-radius:12px}}
 .nov .tm{background:var(--pole);border-radius:14px;padding:4px;gap:2px}.nov .tm select{flex:1 0 54px;min-width:54px;background:none;border:0;min-height:46px;font:600 19px var(--fn);letter-spacing:-.01em;padding:0;text-overflow:clip;box-shadow:none!important}.nov .tm button{flex:0 1 46px;min-width:32px;padding:0;border:0;border-radius:11px;background:light-dark(#fff,#3a3935);min-height:46px;font-size:23px;font-weight:500;box-shadow:0 1px 3px #0000001a}.nov .tm button:active{background:var(--krok)}
-.nov .row{gap:12px;align-items:end}.nov .row .nep{margin-left:5px;font-size:12.5px}@media(max-width:380px){.nov .row .nep{font-size:12px;margin-left:4px}}.nov .card{scroll-margin-top:calc(58px + var(--sat))}.nov label.l:has(.nep){white-space:nowrap}.nov .sum{font-size:19px;margin-top:16px;padding-top:14px}.nov .sum span:last-child{font-size:24px}
+.nov .row{gap:12px;align-items:end}.nov .row .nep{margin-left:5px;font-size:12.5px}@media(max-width:380px){.nov .row .nep{font-size:12px;margin-left:4px}}.nov .card{scroll-margin-top:calc(58px + var(--sat))}.nov label.l:has(.nep){white-space:nowrap}.nov .sum{font-size:18px;margin-top:16px;padding-top:14px}.nov .sum span:last-child{font-size:24px}
 .nov .chips{gap:8px}.nov .chips button{border:0;border-radius:22px;background:var(--pole);min-height:44px;padding:8px 17px;font-size:16px}.nov .chips button.on{background:var(--ink);color:var(--card);font-weight:600}
 .nov :is(#vsPrest,#stPrest),.nSeg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding:4px;border-radius:26px;background:light-dark(#0000000d,#ffffff12)}.nov :is(#vsPrest,#stPrest) button,.nSeg button{position:relative;border:0;background:none;border-radius:22px;min-height:42px;padding:4px 6px;font:500 15.5px Inter,sans-serif;color:var(--ink);white-space:nowrap}.nov :is(#vsPrest,#stPrest) button.on,.nSeg .nz{background:light-dark(#fff,#ffffff29);box-shadow:0 1px 5px light-dark(#00000026,#00000059),inset 0 .5px 0 light-dark(#fff,#ffffff40)}.nov :is(#vsPrest,#stPrest) button.on,.nSeg [aria-pressed=true]{font-weight:600}
 .nSeg .nz{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--c,3));border-radius:22px;transform:translateX(calc(var(--n,0)*100%));transition:transform .38s cubic-bezier(.3,1.35,.45,1)}
@@ -487,14 +491,21 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 @media(max-width:480px){.nov #mthRow .pov:not(.ok){display:block;width:max-content;margin:0;line-height:17px}}
 @media(max-width:430px){.nov #vsPopis::placeholder{font-size:.93em;letter-spacing:-.012em}}
 .nov .hi a.mini{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
-/* víc jednotek u jednoho výkonu: jednotka, která už má číslo, ho ukazuje na tlačítku */
-.nov .chips button.ma{background:light-dark(#e3e1db,#3b3b37);font-weight:500}.nov .chips button b{font-weight:600;margin-left:3px}
+/* množství: políčko pro každou jednotku, jednotka je napsaná uvnitř; vyplněné políčko je výraznější */
+.nov .jmr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin-top:12px}.nov .jmr.hide{display:none}
+.nov .jp{position:relative;display:block}.nov .jmr .jp input[data-j]{width:100%;padding-right:62px;font-weight:600;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}.nov .jp input::-webkit-inner-spin-button,.nov .jp input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nov .jp span{position:absolute;right:18px;top:0;height:100%;display:flex;align-items:center;font:500 15.5px/1 Inter,system-ui,sans-serif;color:var(--mut);pointer-events:none}.nov .jp.ma span{color:var(--ink)}
+@media(min-width:640px){.nov .jmr{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nov #vsDlR{margin-top:18px}.nov #vsDlR.hide{display:none}
 /* dodací list a fotka výkonu */
-.nov .fopr{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 16px;border-radius:999px;background:var(--pole);color:var(--ink);font:500 16px/1.2 Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}.nov .fopr:active{background:light-dark(#dedcd6,#3b3b37)}.nov .fopr input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.nov .fopr.plno{opacity:.45;pointer-events:none}.nov .fopr:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.nov .fopr{margin-top:12px;display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 16px;border-radius:999px;background:var(--pole);color:var(--ink);font:500 16px/1.2 Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}.nov .fopr:active{background:light-dark(#dedcd6,#3b3b37)}.nov .fopr.hide{display:none}.nov .fopr input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.nov .fopr.plno{opacity:.45;pointer-events:none}.nov .fopr:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .nov .fovy{margin-top:12px}.nov .fovy .ft{width:84px;height:84px;border:0;border-radius:18px;background:var(--pole);cursor:pointer}.nov .fovy .ft img{border-radius:18px}.nov .fovy .ft.ul{font-size:13px;font-weight:500;color:var(--ink)}.nov .fovy .ft button{top:4px;right:4px;width:28px;height:28px;border-radius:50%}
 .odkf{border:0;background:none;padding:2px 3px;font:inherit;color:#1155cc;text-decoration:underline;cursor:pointer;white-space:nowrap}
 /* zamčené záhlaví tabulky v náhledu nesmí přejet přes přepínač a výběr stroje */
 .nov .paper{isolation:isolate}
+/* červená šikmina patří jen k nadpisům částí formuláře (Základní údaje, Nasazení, Množství, Doplňující údaje), názvy polí jsou bez ní */
+.nov .vyk h4{font-size:18px}.nov :is(.sum>span:first-child,.vyk h4){position:relative;padding-left:16px}.nov .sum>span:first-child::before,.nov .vyk h4::before{content:"";position:absolute;left:2px;width:6px;height:14.8px;background:#d0021b;transform:skewX(-14deg)}.nov .sum>span:first-child::before{top:.2em}.nov .vyk h4::before{top:calc(14px + .2em)}
+.nov .card h3+.l.first{margin-top:12px}
 /* průhlednější spodní panel podle Liquid Glass: obsah pod ním prosvítá, hranu dělá odlesk */
 #nDok{background:light-dark(#ffffffcc,#2a2a28c4);-webkit-backdrop-filter:blur(16px) saturate(1.9);backdrop-filter:blur(16px) saturate(1.9);border:0;box-shadow:0 12px 32px light-dark(#0000002e,#000000a0),0 1px 3px light-dark(#0000001f,#00000080),inset 0 0 0 .5px light-dark(#ffffff99,#ffffff26),inset 1px 1.5px 1px -.5px light-dark(#fff,#ffffff80),inset -1px -1.5px 1px -.5px light-dark(#ffffffd9,#ffffff4d),inset 0 -8px 14px -10px light-dark(#0000001a,#ffffff1f)}
 #nDok .nz{background:light-dark(#0000001a,#ffffff2b);box-shadow:inset 0 .5px 0 light-dark(#ffffff80,#ffffff33)}
@@ -697,10 +708,12 @@ function vyber(el,arr,cur,fn,prazdna){el.innerHTML=(prazdna?`<option value="">${
   el.onchange=()=>{fn(el.value);kresli()}}
 const predvolba=st=>MJ[st]??PREDVOLBA[st]??'';
 /* prázdný výkon do formuláře: první má předvolenou hodinovou přestávku, další žádnou */
-const novyR=(i=0)=>{const q=!i&&jeVoz()?predMth(S.vsStroj,$('datum').value,'km'):null;return{...PRAZDNY,...(jeDilna()?DILNA:{}),prest:i||jeVoz()?0:60,kmod:q?String(q.mth):'',mj:predvolba(S.vsStroj),mnoz:{},foto:[]}};
+const novyR=(i=0)=>{const q=!i&&jeVoz()?predMth(S.vsStroj,$('datum').value,'km'):null;return{...PRAZDNY,...(jeDilna()?DILNA:{}),prest:i||jeVoz()?0:60,kmod:q?String(q.mth):'',mj:VYK2?'':predvolba(S.vsStroj),mnoz:{},foto:[]}};
+/* ujeté km se u vozidla počítají z Km od a Km do, proto se zvlášť nedrží */
+const kmSamo=x=>{if(ujeto(x)!=null)delete x.mnoz.km};
 /* z uloženého záznamu do formuláře (čísla jako text, ať se pozná změna) */
 const doForm=x=>{const y={...PRAZDNY,...x};['mth','kmod','km','tank','mn'].forEach(k=>y[k]=jeMn(y[k])?String(y[k]):'');y.prest=+y.prest||0;y.foto=(y.foto||[]).slice();
-  const m={};mnV(y).forEach(([j,v])=>m[j]=String(v));y.mnoz=m;if(VYK2&&(!y.mj||y.mn==='')){const u=ujeto(y),j=Object.keys(m).find(j=>!(j==='km'&&u!=null))||Object.keys(m)[0];if(j){y.mj=j;y.mn=m[j]}}
+  const m={};mnV(y).forEach(([j,v])=>m[j]=String(v));y.mnoz=m;if(VYK2){y.mj=y.mn='';kmSamo(y);return y}
   if(!y.mj&&y.mn==='')y.mj=predvolba(S.vsStroj);return y};
 const POLE={zak:'vsZak',kli:'vsKli',popis:'vsPopis',od:'vsOd',do:'vsDo',mth:'vsMth',kmod:'vsKmOd',km:'vsKm',mn:'vsMn',zdroj:'vsZdroj',pozn:'vsVpozn',dl:'vsDl'};
 /* tankování a údržba patří ke dni, v tabulce jsou na řádku prvního výkonu */
@@ -710,10 +723,11 @@ function denZ(x){for(const k in DEN){S.den[k]=x&&x[k]||'';if(x)x[k]='';const e=$
 function sberVS(){for(const k in DEN)S.den[k]=$(DEN[k]).value.trim();const x=S.radky[S.ri];if(!x)return;const kmB=x.km,dal=S.radky[S.ri+1];for(const k in POLE)x[k]=$(POLE[k]).value.trim();
   /* další jízda navazuje: oprava Km do opraví i Km od následujícího výkonu */
   if(dal&&jeVoz()&&dal.kmod===kmB)dal.kmod=x.km;
-  /* jednotka km u vozidla = ujeté km, dopočítá se */
+  if(VYK2){x.mj=x.mn='';x.mnoz=x.mnoz||{};$('vsJe').querySelectorAll('input').forEach(e=>{const v=e.value.trim();if(v!=='')x.mnoz[e.dataset.j]=v;else delete x.mnoz[e.dataset.j]});return kmSamo(x)}
+  /* starší skript: jedno množství s vybranou jednotkou; km u vozidla = ujeté km, dopočítá se */
   const u=jeVoz()?ujeto(x):null;if(u!=null&&x.mj==='km'){x.mn=String(u);$('vsMn').value=x.mn}
-  if(VYK2){x.mnoz=x.mnoz||{};if(x.mj){if(x.mn!=='')x.mnoz[x.mj]=x.mn;else delete x.mnoz[x.mj]}if(u!=null&&'km'in x.mnoz)x.mnoz.km=String(u)}else x.mnoz={}}
-function plnEd(){const x=S.radky[S.ri];if(!x)return;for(const k in POLE){const e=$(POLE[k]);if(e.classList.contains('cas'))setCas(e,x[k]);else e.value=x[k]??''}}
+  x.mnoz={}}
+function plnEd(){const x=S.radky[S.ri];if(!x)return;for(const k in POLE){const e=$(POLE[k]);if(e.classList.contains('cas'))setCas(e,x[k]);else e.value=x[k]??''}if(VYK2)kresliJe(x,1)}
 const casR=x=>x.od?`${x.od.replace(/^0/,'')}–${x.do?x.do.replace(/^0/,''):'?'}`:'';
 const hodR=x=>hod(x.od,x.do,x.prest);
 /* po výběru zakázky se vyplní její klient; u neznámé zakázky se jen odstraní klient té předchozí */
@@ -737,8 +751,9 @@ function stavEd(){const x=S.radky[S.ri];if(!x)return;const vic=S.radky.length>1;
 let DIL=null;
 function stavDilny(){const d=jeDilna(),x=S.radky[S.ri]||PRAZDNY;
   $('vsDopln').classList.toggle('hide',d&&!Object.values(S.den).some(v=>v!==''));const bez=d&&!maMn(x);$('vsDlR').classList.toggle('hide',!VYK2||d&&!x.dl&&!(x.foto||[]).length);$('vsMnoz').classList.toggle('hide',bez);$('vsMnR').classList.toggle('hide',bez);
-  if(d===DIL)return;DIL=d;$(d?'vsZdrojM':'vsMnR').appendChild($('vsZdrojP'));$('vsZdrojL').classList.toggle('first',!d);
-  $('vsZdrojL').innerHTML=d?'Opravovaný stroj <span class="nep">nepovinné</span>':'Zdroj';$('vsZdroj').placeholder=d?'např. M340':'např. SECA, Depo';
+  $('vsMjS').classList.toggle('hide',VYK2);$('vsJe').classList.toggle('hide',!VYK2);if(VYK2)$('vsMnR').classList.add('hide');$('vsFoP').classList.toggle('hide',$('vsDlR').classList.contains('hide'));
+  if(d+'|'+VYK2===DIL)return;DIL=d+'|'+VYK2;if(VYK2&&!d)$('vsDlR').prepend($('vsZdrojP'));else $(d?'vsZdrojM':'vsMnR').appendChild($('vsZdrojP'));$('vsZdrojL').classList.toggle('first',!d);
+  $('vsZdrojL').innerHTML=d?'Opravovaný stroj <span class="nep">nepovinné</span>':'Zdroj';$('vsZdroj').placeholder=d?'např. M340':'např. SECA';
   $('vsPopis').placeholder=d?'např. výměna pístnice, hadice':'např. kácení, štěpkování, odkud - kam';$('vsVpozn').placeholder=d?'např. odhad nákladů na opravu, díly':'např. náklad, druh materiálu'}
 /* upozornění, které nebrání uložení */
 function varovani(){const R=S.radky.map((x,i)=>({i:i+1,a:min(x.od),b:min(x.do),p:x.prest})).filter(x=>x.a!==null&&x.b!==null&&x.b>x.a);
@@ -757,11 +772,15 @@ $('vsSbalit').onclick=()=>{sberVS();const i=S.ri;S.ri=-1;kresliRadky();kresli();
 $('vsOdebrat').onclick=()=>{sberVS();const i=S.ri,smaz=()=>{S.radky.splice(i,1);S.ri=S.radky.length===1?0:-1;kresliRadky();kresli();ulozKoncept()};if(!plnyR(S.radky[i]))return smaz();
   modal(`<h3>Odebrat výkon ${i+1}?</h3><p>${esc(popisR(S.radky[i]))}</p><p>Z výkazu zmizí po uložení dne.</p><div class="mbtn"><button type="button" data-x>Zrušit</button><button type="button" class="red" id="odAno">Odebrat</button></div>`);$('odAno').onclick=()=>{zavri();smaz()}};
 $('vsMj').onclick=e=>{const b=e.target.closest('button'),x=S.radky[S.ri];if(!b||!x)return;sberVS();const v=b.dataset.v;
-  /* každá jednotka má svoje množství: přepnutím se zadané číslo neztratí, zůstane u své jednotky */
-  if(VYK2){if(x.mj!==v){const bezJ=!x.mj&&x.mn!=='';x.mj=v;if(!bezJ)x.mn=x.mnoz[v]??''}$('vsMn').value=x.mn;sberVS()}else x.mj=x.mj===v?'':v;
-  if(S.ri===0&&x.mj){MJ[S.vsStroj]=x.mj;ulozMJ()}kresli();if(VYK2&&x.mj&&!$('vsMn').readOnly){$('vsMn').focus({preventScroll:true});try{$('vsMn').select()}catch(e){}}};
-/* tlačítka jednotek; u jednotek, které už mají množství, je vidět i číslo */
-function kresliMj(){const x=S.radky[S.ri]||PRAZDNY,h=JEDN.map(j=>{const v=VYK2?mnJ(x,j):null;return`<button type="button" data-v="${j}" aria-pressed="${x.mj===j}" class="${x.mj===j?'on':v!=null?'ma':''}">${j}${v!=null&&x.mj!==j?` <b>${cz(v)}</b>`:''}</button>`}).join(''),e=$('vsMj');if(e._h!==h){e._h=h;e.innerHTML=h}}
+  x.mj=x.mj===v?'':v;if(S.ri===0&&x.mj){MJ[S.vsStroj]=x.mj;ulozMJ()}kresli()};
+/* starší skript: tlačítka jednotek, vybraná je jen jedna */
+function kresliMj(){if(VYK2)return kresliJe(S.radky[S.ri]||PRAZDNY);const x=S.radky[S.ri]||PRAZDNY,h=JEDN.map(j=>`<button type="button" data-v="${j}" aria-pressed="${x.mj===j}" class="${x.mj===j?'on':''}">${j}</button>`).join(''),e=$('vsMj');if(e._h!==h){e._h=h;e.innerHTML=h}}
+/* množství: políčko pro každou jednotku; km jen u stroje, který je má jako svoji jednotku, nebo když už jsou zapsané (u vozidel se počítají samy) */
+const JE_POR=['prm','t','m³','ks','hod.','m²'],jeJed=x=>[...new Set([...JE_POR.filter(j=>JEDN.includes(j)),...JEDN.filter(j=>j!=='km')])].concat(JEDN.includes('km')&&(x.mnoz&&jeMn(x.mnoz.km)||!jeVoz()&&PREDVOLBA[S.vsStroj]==='km')?['km']:[]);
+function kresliJe(x,pln){const e=$('vsJe'),J=jeJed(x),k=J.join();if(pln||e._k!==k&&!e.contains(document.activeElement)){if(e._k!==k){e._k=k;e.innerHTML=J.map(j=>`<label class="jp"><input type="number" inputmode="decimal" min="0" step="any" data-j="${j}" aria-label="Množství ${j}"><span>${j}</span></label>`).join('')}
+   e.querySelectorAll('input').forEach(i=>i.value=x.mnoz&&x.mnoz[i.dataset.j]||'')}
+  e.querySelectorAll('.jp').forEach(l=>l.classList.toggle('ma',l.firstChild.value!==''))}
+$('vsJe').addEventListener('input',()=>prepocet());
 function kresli(){
   const vp=S.k==='VP';document.body.className=vp?'':S.k==='VS'?'vs':'st';
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.k===S.k));
@@ -1413,7 +1432,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-27k';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-27l';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1()),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
