@@ -448,6 +448,21 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 #dnInfo:empty{display:none}
 #verze{display:none}
 @media(max-width:380px){.nov .bar .btn{font-size:16px;padding-left:8px;padding-right:8px}.nov .btn.sec#novy{padding:0 14px}}
+/* Jednotné zaoblení, stejné pravidlo jako v RCM: bloky 18, okna 30, všechno jednořádkové (pole, výběry, tlačítka, přepínače) je pilulka, víceřádkové 18 */
+.nov{--R:18px}
+.nov :is(input:not([type=checkbox]):not([type=radio]),select){border-radius:999px;padding-inline:18px}
+.nov textarea{border-radius:var(--R)}
+.nov .tm{border-radius:999px}.nov .tm select{padding-inline:0!important;border-radius:0}.nov .tm button{border-radius:999px}
+.nov .srad.ed{border-radius:var(--R)}
+.nov .nTyd button,.nov .vyk,.nov .sti,.nov .det,.nov .det summary,.nov .hint,.nov .hint.plny,.nov .cell,.nov .sugl,.nov canvas.pad,.nov .testbar,.nov .card,.nov .hist,.nov .drvcard,.nov .paper,.nov .ask{border-radius:var(--R)}
+.nov :is(.btn,.add,#pridat,.mini,.chips button,.mbtn button,.ask button,.nac button,.testbar button),.nov .srad .a button,.nov header select#kdo,.nov .toast,#nMe,#nMe button,#nSt,#nDok,#nDok .nz,.nov :is(#vsPrest,#stPrest),.nSeg,.nov :is(#vsPrest,#stPrest) button,.nSeg button,.nSeg .nz{border-radius:999px}
+.mdlk,.nov .mbox{border-radius:30px}
+@keyframes nBl{0%,60%{box-shadow:0 0 0 6px color-mix(in srgb,#d0021b 16%,transparent);background-color:color-mix(in srgb,#d0021b 9%,var(--card))}}
+
+/* stazka z výkazu stroje: volba, čím se výkon zapíše, a zakázky nabídnuté k výběru */
+.nov .nVj{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 4px}.nov .nVj b{font:600 15px/20px Inter,sans-serif}.nov .nVj .chips{margin:0}
+.nov .nZch{margin:10px 0 2px;flex-wrap:wrap}.nov .nZch button{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nov .nDny label.neni{opacity:.5}
 /* průhlednější spodní panel podle Liquid Glass: obsah pod ním prosvítá, hranu dělá odlesk */
 #nDok{background:light-dark(#ffffffcc,#2a2a28c4);-webkit-backdrop-filter:blur(16px) saturate(1.9);backdrop-filter:blur(16px) saturate(1.9);border:0;box-shadow:0 12px 32px light-dark(#0000002e,#000000a0),0 1px 3px light-dark(#0000001f,#00000080),inset 0 0 0 .5px light-dark(#ffffff99,#ffffff26),inset 1px 1.5px 1px -.5px light-dark(#fff,#ffffff80),inset -1px -1.5px 1px -.5px light-dark(#ffffffd9,#ffffff4d),inset 0 -8px 14px -10px light-dark(#0000001a,#ffffff1f)}
 #nDok .nz{background:light-dark(#0000001a,#ffffff2b);box-shadow:inset 0 .5px 0 light-dark(#ffffff80,#ffffff33)}
@@ -1255,31 +1270,43 @@ document.addEventListener('click',e=>{const b=e.target.closest('#nSeg [data-t]')
 const nDatC=$('datum').closest('.card'),nDatP=document.createComment(''),nRuc=document.createElement('div'),nRad=$('stRadky').closest('.card');nDatC.before(nDatP);nRuc.id='nRuc';
 $('stForm').querySelector('.hint').remove();$('stZVS').remove();nRuc.append(...[...$('stForm').children].slice(1));
 $('stForm').insertAdjacentHTML('beforeend','<div class="nSeg" id="nZdr" style="--c:2"><i class="nz"></i><button type="button" data-z="v">Z výkazu stroje</button><button type="button" data-z="r">Ručně</button></div>');$('stForm').append($('stZVSbox'),nRuc);
-let NZ={id:'',v:'',m:'v',ne:new Set(),D:[]};const nZk={};
+let NZ={id:'',v:'',m:'v',ne:new Set(),D:[],mj:'hod.',mjU:''};const nZk={};
 /* pruh dní patří u stazky až k ručnímu řádku, u výkazů je nahoře */
 const nMisto=()=>{nUloz();if(S.k==='ST'){if(nDatC.parentNode!==nRuc)nRuc.prepend(nDatC)}else if(nDatC.previousSibling!==nDatP)nDatP.after(nDatC)};
 const nMs=()=>{const M=new Set(),x=nd(dnes());for(let i=0;i<=45;i++){M.add(iso(x).slice(0,7));x.setDate(x.getDate()-1)}return[...M]};
 const nDnu=n=>n+' '+(n===1?'den':n<5?'dny':'dnů'),nKlD=x=>x.d+'|'+x.r.od;
+/* čím se den z výkazu stroje zapíše do stazky: hodiny z času, ujeté km (vozidla) nebo množství v jednotce výkonu */
+const nKm=r=>{const u=ujeto(r);return u!=null?u:r.mj==='km'&&jeMn(r.mn)?+r.mn:null},nVal=(r,mj)=>mj==='hod.'?hod(r.od,r.do,r.prest):mj==='km'?nKm(r):jeMn(r.mn)&&r.mj===mj?+r.mn:null,nMa=x=>NZ.mj==='hod.'||nVal(x.r,NZ.mj)!=null,
+ nMjV=D=>{const o=['hod.'];if(D.some(x=>nKm(x.r)!=null))o.push('km');for(const x of D)if(jeMn(x.r.mn)&&x.r.mj&&!o.includes(x.r.mj)&&x.r.mj!=='hod.')o.push(x.r.mj);return o},nCis=v=>String(Math.round(v*100)/100).replace('.',',');
 function nDny(s){const od=posun(-45),ma=new Set(s.radky.flatMap(r=>[r.d,r.d+'|'+r.od])),V=Object.keys(DB.vs).filter(k=>{const[t,d]=k.split('|');return t===s.stroj&&d>=od}).sort().flatMap(k=>{const d=k.split('|')[1],R=radkyDne(DB.vs[k]).filter((x,i)=>!i||x.od);return R.map(r=>({d,r,je:ma.has(R.length>1?d+'|'+r.od:d)}))}),Z=V.filter(x=>stejnaZak(x.r.zak,s.zak));
-  return{D:Z.filter(x=>!x.je),vse:Z.length,jine:[...new Set(V.map(x=>x.r.zak).filter(z=>z&&!stejnaZak(z,s.zak)))]}}
-function nSt(){if(S.k!=='ST')return;const s=stz(),ed=S.stEdit!=null,je=!!(s.zak&&s.stroj),volno=ST_MAX-s.radky.length;if(NZ.id!==s.id)NZ={id:s.id,v:'',m:'v',ne:new Set(),D:[]};
-  let ceka=false;if(je){const M=nMs().filter(m=>!NACTENO.has(s.stroj+'|'+m));if(M.length&&!nZk[s.stroj]){nZk[s.stroj]=1;dotahni(()=>Promise.all(M.map(m=>nactiStroj(s.stroj,m)))).then(()=>{nZk[s.stroj]=2;nSt()})}ceka=nZk[s.stroj]===1}
-  const x=je&&!ceka?nDny(s):{D:[],vse:0,jine:[]};NZ.D=x.D;NZ.m=ed?'r':NZ.v||(!je||ceka||x.D.length?'v':'r');
+  return{D:Z.filter(x=>!x.je),vse:Z.length,jine:[...new Set(V.map(x=>x.r.zak).filter(z=>z&&!stejnaZak(z,s.zak)))],zaks:[...new Set(V.map(x=>x.r.zak).filter(z=>z))]}}
+function nSt(){if(S.k!=='ST')return;const s=stz(),ed=S.stEdit!=null,je=!!(s.zak&&s.stroj),volno=ST_MAX-s.radky.length;if(NZ.id!==s.id)NZ={id:s.id,v:'',m:'v',ne:new Set(),D:[],mj:'hod.',mjU:''};
+  let ceka=false;if(s.stroj){const M=nMs().filter(m=>!NACTENO.has(s.stroj+'|'+m));if(M.length&&!nZk[s.stroj]){nZk[s.stroj]=1;dotahni(()=>Promise.all(M.map(m=>nactiStroj(s.stroj,m)))).then(()=>{nZk[s.stroj]=2;nSt()})}ceka=nZk[s.stroj]===1}
+  const x=s.stroj&&!ceka?nDny(s):{D:[],vse:0,jine:[],zaks:[]};if(!je)x.D=[];NZ.D=x.D;const MJV=nMjV(x.D),posl=s.radky.length?s.radky[s.radky.length-1].mj:'';NZ.mj=NZ.mjU&&MJV.includes(NZ.mjU)?NZ.mjU:MJV.includes(posl)?posl:VOZ.has(s.stroj)&&MJV.includes('km')?'km':'hod.';
+  const zch=Z=>`<div class="chips nZch">${Z.slice(0,8).map(z=>`<button type="button" data-zz="${esc(z)}">${esc(z)}</button>`).join('')}</div>`;NZ.m=ed?'r':NZ.v||(!je||ceka||x.D.length?'v':'r');
   nRad.classList.toggle('hide',!s.radky.length);$('nZdr').classList.toggle('hide',ed||volno<=0);nSegN($('nZdr'),NZ.m==='v'?0:1);$('stFormH').textContent=ed?`Úprava řádku ${dTxt(s.radky[S.stEdit].d)}`:'Přidat řádky';$('stForm').classList.toggle('hide',volno<=0&&!ed);
   nRuc.classList.toggle('hide',NZ.m!=='r');nVym();nUloz();
-  const nic=x.vse?`Všechny dny této zakázky z výkazu stroje ${esc(s.stroj)} už ve stazce jsou.`:`Ve výkazu stroje ${esc(s.stroj)} tato zakázka za posledních 45 dní není.${x.jine.length?' Je tam: '+x.jine.slice(0,4).map(esc).join('; ')+'.':''}`;let c=0;
-  $('stZVSbox').innerHTML=ed?'':NZ.m==='r'?(je&&!ceka&&!NZ.v?`<p class="hint">${nic} Řádek zapište ručně.</p>`:''):!je?'<p class="hint">Vyberte nahoře zakázku a stroj. Odpracované dny se tu pak ukážou samy.</p>':ceka?'<p class="hint">Načítám výkaz stroje…</p>':!x.D.length?`<p class="hint">${nic}</p>`:
-    `<div class="nDny">${x.D.map((y,i)=>{const z=!NZ.ne.has(nKlD(y))&&c<volno;if(z)c++;else NZ.ne.add(nKlD(y));return`<label><input type="checkbox" data-nd="${i}"${z?' checked':''}><b>${nDen[nd(y.d).getDay()]} ${dTxt(y.d)}</b><span>${esc(y.r.popis||y.r.zak)}<small>${esc(y.r.od)}–${esc(y.r.do)}${y.r.prest?', přestávka '+hm(y.r.prest):''}</small></span></label>`}).join('')}</div>${x.D.length>volno?`<p class="hint">Na stazku se vejde ještě ${volno} ${rTxt(volno)}.</p>`:''}`;
+  const nic=x.vse?`Všechny dny této zakázky z výkazu stroje ${esc(s.stroj)} už ve stazce jsou.`:`Ve výkazu stroje ${esc(s.stroj)} tato zakázka za posledních 45 dní není.${x.jine.length?' Je tam (ťuknutím vyberete):':''}`,nicZ=x.vse||!x.jine.length?'':zch(x.jine);let c=0;
+  $('stZVSbox').innerHTML=ed?'':NZ.m==='r'?(je&&!ceka&&!NZ.v?`<p class="hint">${nic}${nicZ?'':' Řádek zapište ručně.'}</p>${nicZ}`:''):ceka?'<p class="hint">Načítám výkaz stroje…</p>':!je?(s.stroj&&!s.zak&&x.zaks.length?`<p class="hint">Ve výkazu stroje ${esc(s.stroj)} jsou za posledních 45 dní tyto zakázky. Ťuknutím zakázku vyberete.</p>${zch(x.zaks)}`:'<p class="hint">Vyberte nahoře zakázku a stroj. Odpracované dny se tu pak ukážou samy.</p>'):!x.D.length?`<p class="hint">${nic}</p>${nicZ}`:
+    (MJV.length>1?`<div class="nVj"><b>Výkon do stazky</b><div class="chips">${MJV.map(m=>`<button type="button" data-vmj="${esc(m)}"${m===NZ.mj?' class="on" aria-pressed="true"':''}>${m==='hod.'?'hodiny':esc(m)}</button>`).join('')}</div></div>`:'')+
+    `<div class="nDny">${x.D.map((y,i)=>{const ma=nMa(y),v=nVal(y.r,NZ.mj),z=ma&&!NZ.ne.has(nKlD(y))&&c<volno;if(z)c++;else if(ma)NZ.ne.add(nKlD(y));return`<label${ma?'':' class="neni"'}><input type="checkbox" data-nd="${i}"${z?' checked':''}${ma?'':' disabled'}><b>${nDen[nd(y.d).getDay()]} ${dTxt(y.d)}</b><span>${esc(y.r.popis||y.r.zak)}<small>${esc(y.r.od)}–${esc(y.r.do)}${y.r.prest?', přestávka '+hm(y.r.prest):''}${MJV.length>1?(ma?(v!==''&&v!=null?' · '+nCis(v)+' '+esc(NZ.mj):''):' · ve výkazu chybí '+esc(NZ.mj)):''}</small></span></label>`}).join('')}</div>${x.D.length>volno?`<p class="hint">Na stazku se vejde ještě ${volno} ${rTxt(volno)}.</p>`:''}`;
   nStT()}
-const nVyb=()=>NZ.D.filter(x=>!NZ.ne.has(nKlD(x)));
+const nVyb=()=>NZ.D.filter(x=>!NZ.ne.has(nKlD(x))&&nMa(x));
 function nStT(){const s=stz(),b=$('ulozit'),ed=S.stEdit!=null;delete b.dataset.zb;b.disabled=false;const z=t=>{b.dataset.zb=1;b.textContent=t};if(ed)return b.textContent='Uložit řádek';if(s.radky.length>=ST_MAX)return b.textContent='Stazka je plná';if(!s.zak||!s.stroj)return z(s.zak?'Vyberte stroj':s.stroj?'Vyberte zakázku':'Vyberte zakázku a stroj');
   if(NZ.m==='r')return b.textContent='Přidat řádek do stazky';const n=nVyb().length;n?b.textContent=`Přidat ${nDnu(n)} do stazky`:z(NZ.D.length?'Vyberte dny':'Zapsat řádek ručně')}
 function nStCh(){const s=stz();if(s.zak&&s.stroj&&!NZ.D.length){NZ.v='r';nSt();return $('stForm').scrollIntoView({block:'start',behavior:'smooth'})}const e=!s.zak?$('stZak').parentNode:!s.stroj?$('stStroj'):$('stZVSbox'),l=e.previousElementSibling;(l||e).scrollIntoView({block:'center',behavior:'smooth'});for(const x of[l,e]){if(!x)continue;x.classList.remove('nBlik');void x.offsetWidth;x.classList.add('nBlik')}}
 $('nZdr').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(b){NZ.v=b.dataset.z;nSt()}});
+/* volba výkonu a výběr zakázky z toho, co je ve výkazu stroje */
+$('stZVSbox').addEventListener('click',e=>{const m=e.target.closest('[data-vmj]'),z=e.target.closest('[data-zz]');if(m){NZ.mjU=m.dataset.vmj;NZ.ne.clear();nSt()}if(z){$('stZak').value=z.dataset.zz;if(!$('stObj').value.trim()){const k=kliKZak(z.dataset.zz);if(k)$('stObj').value=k}NZ.v='';stHlavicka()}});
 $('stZVSbox').addEventListener('change',e=>{const i=e.target.dataset.nd;if(i==null)return;const k=nKlD(NZ.D[i]),volno=ST_MAX-stz().radky.length;if(!e.target.checked)NZ.ne.add(k);else if(nVyb().length>=volno){e.target.checked=false;return toast(`Na stazku se vejde ještě ${volno} ${rTxt(volno)}. Další dny zapište na novou stazku.`,'err',4500)}else NZ.ne.delete(k);nStT()});
 {const u0=stUlozRadek,h0=stHlidac;stHlidac=function(){h0();queueMicrotask(nSt)};
 stUlozRadek=function(){const s=stz();if(S.stEdit!=null||NZ.m==='r'||s.radky.length>=ST_MAX)return u0();if(stDup(s))return toast('Pro tuto zakázku a stroj už existuje jiná rozpracovaná stazka.','err',5000);const V=nVyb();
-  for(const{d,r}of V)s.radky.push({d,popis:r.popis||r.zak,od:r.od,do:r.do,prest:r.prest||0,mj:'hod.',vykon:'',sazba:'',podpis:''});NZ.v='';NZ.ne.clear();s.zmena=Date.now();uloz();kresli();toast(`Přidáno ${nDnu(V.length)} z výkazu stroje`,'ok');setTimeout(()=>nRad.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
+  for(const{d,r}of V)s.radky.push({d,popis:r.popis||r.zak,od:r.od,do:r.do,prest:r.prest||0,mj:NZ.mj,vykon:NZ.mj==='hod.'?'':nVal(r,NZ.mj),sazba:'',podpis:''});NZ.v='';NZ.ne.clear();s.zmena=Date.now();uloz();kresli();toast(`Přidáno ${nDnu(V.length)} z výkazu stroje`,'ok');setTimeout(()=>nRad.scrollIntoView({block:'start',behavior:'smooth'}),80)}}
+/* nabídka u zakázky, klienta a objednatele: dřív napsané se berou i z výkazu vybraného stroje, ať je zapsal kdokoli */
+{const n0=navrhy,k0=kliNavrhy,o0=objNavrhy,stroj=()=>S.k==='ST'?stz().stroj:S.k==='VS'?S.vsStroj:'',
+ zeStroje=(pole,q)=>{const st=stroj(),Q=bez(q).trim(),o=[],u=new Set();if(!st)return o;Object.keys(DB.vs).filter(k=>k.split('|')[0]===st).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).forEach(k=>radkyDne(DB.vs[k]).forEach(x=>{const z=String(x[pole]||'').trim();if(z&&!u.has(bez(z))&&(!Q||bez(z).includes(Q))){u.add(bez(z));o.push([z,'tvoje'])}}));return Q?o:o.slice(0,POUZITE)},
+ spoj=(a,b)=>{const u=new Set(),o=[];for(const x of a.concat(b))if(!u.has(bez(x[0]))){u.add(bez(x[0]));o.push(x)}return o.slice(0,NAVRHU)};
+ navrhy=q=>spoj(zeStroje('zak',q),n0(q));kliNavrhy=q=>spoj(zeStroje('kli',q),k0(q));objNavrhy=q=>spoj(S.k==='ST'?zeStroje('kli',q):[],o0(q))}
 /* náhledy: jen přepínač, měsíc a pod tím původní tabulka 1:1 */
 /* původní výběry měsíce a stroje se jen přestěhují do skleněných tlačítek, chování zůstává jejich */
 const nPred=()=>document.querySelectorAll('#nMe select,#nSt select').forEach(x=>x.remove());
@@ -1317,7 +1344,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-27d';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-27e';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1()),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
