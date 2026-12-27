@@ -483,6 +483,7 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 .nov .cp .tm.tmp{background:none;padding:0;min-height:44px;box-shadow:none;border:0}.nov .cp .tm.tmp button{flex:0 0 44px;min-width:44px;min-height:44px;background:light-dark(#f4f3f0,#2a2a27);box-shadow:none;font-size:20px;color:var(--mut)}.nov .cp .tm.tmp select{min-height:44px;font-size:17px}}
 @media(max-width:480px){.nov #mthRow .pov:not(.ok){display:block;width:max-content;margin:0;line-height:17px}}
 @media(max-width:430px){.nov #vsPopis::placeholder{font-size:.93em;letter-spacing:-.012em}}
+.nov .hi a.mini{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 /* průhlednější spodní panel podle Liquid Glass: obsah pod ním prosvítá, hranu dělá odlesk */
 #nDok{background:light-dark(#ffffffcc,#2a2a28c4);-webkit-backdrop-filter:blur(16px) saturate(1.9);backdrop-filter:blur(16px) saturate(1.9);border:0;box-shadow:0 12px 32px light-dark(#0000002e,#000000a0),0 1px 3px light-dark(#0000001f,#00000080),inset 0 0 0 .5px light-dark(#ffffff99,#ffffff26),inset 1px 1.5px 1px -.5px light-dark(#fff,#ffffff80),inset -1px -1.5px 1px -.5px light-dark(#ffffffd9,#ffffff4d),inset 0 -8px 14px -10px light-dark(#0000001a,#ffffff1f)}
 #nDok .nz{background:light-dark(#0000001a,#ffffff2b);box-shadow:inset 0 .5px 0 light-dark(#ffffff80,#ffffff33)}
@@ -1024,7 +1025,7 @@ function tvs(){if(!NACTENO.has(S.vsStroj+'|'+S.mes)||(!S.bezPred&&!NACTENO.has(S
 /* ---------- stazka (doklad o provedených pracích) ---------- */
 const ST_MJ=['hod.','mth','den','km','prm','m³','kpl'];
 const ST_MAX=10;   // řádků na jednu stazku (jako šablona Stazka ROZUM)
-function stPlna(){modal(`<h3>Stazka je plná</h3><p>Na jednu stazku se vejde ${ST_MAX} řádků.</p><p>1. Zajistěte podpis objednatele.<br>2. Exportujte stazku tlačítkem pod podpisem.<br>3. Po exportu zvolte <b>„Pokračovat novou stazkou“</b>. Založí se nová stazka se stejným objednatelem, zakázkou a strojem.</p><div class="mbtn"><button type="button" data-x>Zavřít</button><button type="button" class="pri" id="plnaExp">Přejít na podpis a export</button></div>`);$('plnaExp').onclick=()=>{zavri();document.querySelector('.stpodp').scrollIntoView({block:'center'})}}
+function stPlna(){modal(`<h3>Stazka je plná</h3><p>Na jednu stazku se vejde ${ST_MAX} řádků.</p><p>1. Zajistěte podpis objednatele.<br>2. ${ST_TAB?'Uložte':'Exportujte'} stazku tlačítkem pod podpisem.<br>3. Po ${ST_TAB?'uložení':'exportu'} zvolte <b>„Pokračovat novou stazkou“</b>. Založí se nová stazka se stejným objednatelem, zakázkou a strojem.</p><div class="mbtn"><button type="button" data-x>Zavřít</button><button type="button" class="pri" id="plnaExp">Přejít na podpis a ${ST_TAB?'uložení':'export'}</button></div>`);$('plnaExp').onclick=()=>{zavri();document.querySelector('.stpodp').scrollIntoView({block:'center'})}}
 const stNepodepsane=s=>s.podpis?'':'<p class="hint warn">Stazka není podepsaná objednatelem.</p>';
 const novaId=()=>'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const novaSt=z=>({id:novaId(),obj:z?{...z.obj}:{nazev:'',a1:'',a2:'',ico:'',email:''},zak:z?z.zak:'',stroj:z?z.stroj:'',radky:[],zmena:Date.now()});
@@ -1047,7 +1048,9 @@ function stHlidac(){const s=stz(),d=stDup(s),z=s.radky.length>0;
   $('stZak').disabled=z;$('stStroj').disabled=z;$('stZamek').classList.toggle('hide',!z);$('stDup').classList.toggle('hide',!d);
   if(d)$('stDup').innerHTML=`Na zakázku „${esc(d.zak)}“ se strojem ${esc(d.stroj)} už existuje rozpracovaná stazka. <button type="button" class="mini" data-sti="${esc(d.id)}">Přejít na ni</button>`}
 $('stDup').onclick=e=>{const b=e.target.closest('[data-sti]');if(!b)return;const s=stz();if(!s.radky.length)stOdeber(s);stPrepni(b.dataset.sti)};
-S.stEdit=null;S.stPrest=60;S.stMj='hod.';
+S.stEdit=null;S.stPrest=60;S.stMj='hod.';S.stMnoz={};
+/* každá jednotka má svoje množství: hodiny se spočítají z času, km a ostatní se vezmou z výkazu stroje, nebo se vyplní znovu. Číslo zadané v jiné jednotce nezůstane, po návratu k jednotce se zase ukáže. */
+function stJedn(v){const p=S.stMj;if(v===p)return;S.stMnoz[p]=$('stVyk').value;S.stMj=v;let m=S.stMnoz[v];if(m==null){m='';if(v!=='hod.'&&v!=='den'){const d=DB.vs[stz().stroj+'|'+$('datum').value],od=$('stOd').value,r=d&&od&&radkyDne(d).find(x=>x.od===od),q=r?nVal(r,v):null;if(q!=null&&q!=='')m=String(q)}}$('stVyk').value=m}
 const vyk=r=>r.vykon!==''&&r.vykon!=null?+r.vykon:r.mj==='hod.'?hod(r.od,r.do,r.prest):r.mj==='den'?1:'';
 const dTxt=d=>d?`${+d.slice(8)}. ${+d.slice(5,7)}.`:'';
 function objNavrhy(q){const Q=bez(q).trim(),seen=new Set(),out=[];
@@ -1061,24 +1064,24 @@ function kresliST(){const s=stz();drvKarta();
   if(document.activeElement.closest&&!document.activeElement.closest('#stHead')){$('stObj').value=s.obj.nazev;$('stA1').value=s.obj.a1;$('stA2').value=s.obj.a2;$('stIco').value=s.obj.ico;$('stEmail').value=s.obj.email;$('stZak').value=s.zak}
   vyber($('stStroj'),VS_STROJE,s.stroj,v=>{s.stroj=v;s.zmena=Date.now();uloz();stHlidac();kresliSeznam()},'— nevybráno —');kresliSeznam();stHlidac();
   prestS($('stPrestS'),S.stPrest);
-  chips($('stMj'),ST_MJ,S.stMj,v=>S.stMj=v);
+  chips($('stMj'),ST_MJ,S.stMj,stJedn);
   s.radky.sort((a,b)=>a.d.localeCompare(b.d));
   $('stPocet').textContent=s.radky.length?`(${s.radky.length} z ${ST_MAX})`:'';
   $('stRadky').innerHTML=s.radky.length?s.radky.map((r,i)=>`<div class="srad${S.stEdit===i?' ed':''}"><div class="m"><b>${dTxt(r.d)}</b> ${esc(r.popis)}<div>${r.od?esc(r.od)+'–'+esc(r.do)+(r.prest?', přestávka '+hm(r.prest):'')+' · ':''}${cz(vyk(r))} ${esc(r.mj)}${r.sazba!==''?' · '+cz(r.sazba)+' Kč':''} </div></div>
      <div class="a"><button type="button" data-se="${i}">Upravit</button><button type="button" data-sd="${i}">Smazat</button></div></div>`).join(''):'<div class="hint">Stazka zatím nemá žádné řádky. Přidejte řádek ručně nebo načtěte dny z výkazu stroje.</div>';
   if(s.radky.length){$('stRadky').insertAdjacentHTML('beforeend',`<div class="stpodp"><div class="m"><b>Podpis objednatele</b><div class="hint" style="margin:2px 0 0">${s.podpis?'<span class="podp">✓ podepsáno</span> – platí pro celou stazku':'Jeden podpis platí pro celou stazku.'}</div></div><button type="button" class="${s.podpis?'mini':'mini pri'}" id="stPodepsat">${s.podpis?'Změnit podpis':'Podepsat stazku'}</button></div>`);$('stPodepsat').onclick=podpis;
-    $('stRadky').insertAdjacentHTML('beforeend',s.podpis?'<button type="button" class="btn stexp" id="stExp">Exportovat do PDF a nahrát na Drive</button>':'<div class="hint" style="margin-top:10px">Export do PDF bude dostupný po podpisu. <button type="button" class="mini" id="stExp">Exportovat bez podpisu</button></div>');$('stExp').onclick=stExportuj}
-  if(s.radky.length>=ST_MAX)$('stRadky').insertAdjacentHTML('beforeend',`<div class="hint warn" style="margin-top:10px">Stazka je plná (${ST_MAX} řádků). Po podpisu a exportu pokračujte novou stazkou.</div>`);
+    $('stRadky').insertAdjacentHTML('beforeend',s.podpis?`<button type="button" class="btn stexp" id="stExp">${ST_TAB?'Uložit hotovou stazku':'Exportovat do PDF a nahrát na Drive'}</button>`:`<div class="hint" style="margin-top:10px">${ST_TAB?'Hotovou stazku lze uložit po podpisu.':'Export do PDF bude dostupný po podpisu.'} <button type="button" class="mini" id="stExp">${ST_TAB?'Uložit bez podpisu':'Exportovat bez podpisu'}</button></div>`);$('stExp').onclick=stExportuj}
+  if(s.radky.length>=ST_MAX)$('stRadky').insertAdjacentHTML('beforeend',`<div class="hint warn" style="margin-top:10px">Stazka je plná (${ST_MAX} řádků). Po podpisu a ${ST_TAB?'uložení':'exportu'} pokračujte novou stazkou.</div>`);
   $('stFormH').textContent=S.stEdit!=null?`Úprava řádku ${dTxt(s.radky[S.stEdit].d)}`:'Nový řádek';
   $('prubezne').classList.add('hide');$('barCh').classList.add('hide');$('ulozit').disabled=false;$('ulozit').textContent=S.stEdit!=null?'Uložit řádek':s.radky.length>=ST_MAX?'Stazka je plná':'Přidat řádek do stazky';$('novy').textContent=S.stEdit!=null?'Zrušit':'Vymazat';
   stInfo()}
 function stInfo(){const s=stz(),d=$('datum').value;const n=s.radky.filter((r,i)=>r.d===d&&i!==S.stEdit).length;
   $('dnInfo').textContent=n?`Pro tento den ${n===1?'už je ve stazce 1 řádek':'už stazka obsahuje řádky ('+n+')'}.`:'';
   const r={od:$('stOd').value,do:$('stDo').value,prest:S.stPrest,mj:S.stMj,vykon:''};const a=vyk(r);
-  $('stVyk').placeholder=a!==''&&a!=null?cz(a)+' (automaticky)':'';
-  $('stVykH').textContent=S.stMj==='hod.'?'Výkon se vypočítá z času po odečtení přestávky. V případě potřeby ho lze přepsat.':S.stMj==='den'?'Výchozí hodnota je 1 den. V případě potřeby ji lze přepsat.':'Zadejte výkon v jednotce '+S.stMj+'.'}
+  $('stVyk').placeholder=a!==''&&a!=null?cz(a)+(S.stMj==='hod.'?' z času':''):'';
+  const j=num($('stVyk').value);$('stVykH').textContent=S.stMj==='hod.'?j!==''&&a!==''&&a!=null&&Math.abs(j-a)>.01?`Podle času vychází ${cz(a)} hod. Po smazání čísla se výkon vypočítá z času.`:'Výkon se vypočítá z času po odečtení přestávky. V případě potřeby ho lze přepsat.':S.stMj==='den'?'Výchozí hodnota je 1 den. V případě potřeby ji lze přepsat.':'Zadejte výkon v jednotce '+S.stMj+'.'}
 ['stVyk','stPopis'].forEach(i=>$(i).addEventListener('input',stInfo));
-function stNovy(){S.stEdit=null;$('stPopis').value='';$('stVyk').value='';$('stSazba').value='';setCas($('stOd'),'');setCas($('stDo'),'');S.stPrest=60;S.stMj='hod.';kresli()}
+function stNovy(){S.stEdit=null;$('stPopis').value='';$('stVyk').value='';$('stSazba').value='';setCas($('stOd'),'');setCas($('stDo'),'');S.stPrest=60;S.stMj='hod.';S.stMnoz={};kresli()}
 function stUlozRadek(){const s=stz(),d=$('datum').value;
   if(S.stEdit==null&&s.radky.length>=ST_MAX)return stPlna();
   if(!s.zak||!s.stroj)return toast('Nejprve vyplňte zakázku a stroj v údajích stazky.','err',4000);if(stDup(s))return toast('Pro tuto zakázku a stroj už existuje jiná rozpracovaná stazka.','err',5000);
@@ -1090,7 +1093,7 @@ function stUlozRadek(){const s=stz(),d=$('datum').value;
   s.zmena=Date.now();uloz();const p=r.popis;stNovy();$('stPopis').value=p;
   if(s.radky.length===11)toast('Stazka má více než 10 řádků.','',4000)}
 $('stRadky').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=stz();
-  if(b.dataset.se){const i=+b.dataset.se,r=s.radky[i];S.stEdit=i;$('datum').value=r.d;$('stPopis').value=r.popis;setCas($('stOd'),r.od);setCas($('stDo'),r.do);S.stPrest=r.prest??60;S.stMj=r.mj;$('stVyk').value=r.vykon;$('stSazba').value=r.sazba;kresli();$('stForm').scrollIntoView({block:'start'})}
+  if(b.dataset.se){const i=+b.dataset.se,r=s.radky[i];S.stEdit=i;$('datum').value=r.d;$('stPopis').value=r.popis;setCas($('stOd'),r.od);setCas($('stDo'),r.do);S.stPrest=r.prest??60;S.stMj=r.mj;S.stMnoz={};$('stVyk').value=r.vykon;$('stSazba').value=r.sazba;kresli();$('stForm').scrollIntoView({block:'start'})}
   if(b.dataset.sd){if(b.dataset.ok){s.radky.splice(+b.dataset.sd,1);S.stEdit=null;s.zmena=Date.now();uloz();kresli();toast('Řádek smazán')}else{b.dataset.ok=1;b.textContent='Potvrdit';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Smazat'}},3000)}}});
 $('stZVS').onclick=async()=>{const s=stz();if(!s.stroj||!s.zak){toast('Nejprve vyplňte zakázku a stroj v údajích stazky.','err',4000);return}if(stDup(s)){toast('Pro tuto zakázku a stroj už existuje jiná rozpracovaná stazka.','err',5000);return}const volno=ST_MAX-s.radky.length;if(volno<=0)return stPlna();
   $('stZVSbox').innerHTML='<p class="hint">Načítám výkaz stroje…</p>';await dotahni(()=>Promise.all([nactiStroj(s.stroj,dnes().slice(0,7)),nactiStroj(s.stroj,posun(-45).slice(0,7))]));
@@ -1161,7 +1164,7 @@ const nazevPdf=(s,t)=>`Stazka_${(s.stroj||'stroj').replace(/\s/g,'')}_${(s.zak||
 /* moje složka na Google Drive – přehled uložených stazek pro kontrolu */
 const drvCesta=()=>DRIVE.cesta;
 const mojeExporty=()=>DB.st.archiv.filter(a=>a.kdo===S.kdo&&a.duvod==='export').sort((a,b)=>b.kdy-a.kdy);
-function drvSoubory(){return mojeExporty().map(a=>{const p=a.pdf||nazevPdf(a.data,a.kdy);return `<div class="fl"><span class="ic">PDF</span><div class="m">${esc(p)}<div>${kdyTxt(a.kdy)} · ${esc(a.data.obj.nazev||'bez objednatele')} · ${a.data.radky.length} řádků</div></div></div>`}).join('')}
+function drvSoubory(){return mojeExporty().map(a=>{const p=a.tab||a.pdf||nazevPdf(a.data,a.kdy);return `<div class="fl"><span class="ic">${a.tab?'TAB':'PDF'}</span><div class="m">${esc(p)}<div>${kdyTxt(a.kdy)} · ${esc(a.data.obj.nazev||'bez objednatele')} · ${a.data.radky.length} řádků</div></div></div>`}).join('')}
 function drvOtevri(){const n=mojeExporty().length;
   modal(`<h3>Uložené stazky</h3><div class="drv"><div class="path">${esc(drvCesta())}</div></div>
   ${n?drvSoubory():'<p class="hint">Zatím není uložená žádná stazka.</p>'}
@@ -1172,19 +1175,19 @@ $('stDrv').onclick=drvOtevri;
 const kdyTxt=t=>{const d=new Date(t);return `${d.getDate()}. ${d.getMonth()+1}. ${d.getFullYear()} ${d.getHours()}:${pad(d.getMinutes())}`};
 const stPrekresli=()=>{if(S.tab==='tst')tst();else{kresli();$('stSeznam').scrollIntoView({block:'start'})}};
 function stExportuj(){const s=stz();if(!s.radky.length)return toast('Stazka je prázdná.','err');if(!s.zak||!s.stroj)return toast('Stazka nemá zakázku nebo stroj.','err');
-    modal(`<h3>Exportovat do PDF a nahrát na Drive?</h3>${stNepodepsane(s)}<p>Stazka se uloží na Google Drive jako PDF a tabulka XLSX. Po exportu ji lze sdílet.</p><div class="mbtn"><button type="button" data-x>Zpět</button><button type="button" class="pri" id="expOk">Exportovat</button></div>`);
-    $('expOk').onclick=async()=>{modal(`<h3>Exportuji…</h3><div class="nac" style="position:static;background:none;padding:10px"><div class="in"><div class="spin"></div></div></div><p class="hint">Probíhá vytváření souborů. Může to trvat až půl minuty.</p>`);
+    modal(ST_TAB?`<h3>Uložit hotovou stazku?</h3>${stNepodepsane(s)}<p>Stazka se uloží na Google Drive jako tabulka${s.podpis?' s vloženým podpisem':''}.</p><div class="mbtn"><button type="button" data-x>Zpět</button><button type="button" class="pri" id="expOk">Uložit</button></div>`:`<h3>Exportovat do PDF a nahrát na Drive?</h3>${stNepodepsane(s)}<p>Stazka se uloží na Google Drive jako PDF a tabulka XLSX. Po exportu ji lze sdílet.</p><div class="mbtn"><button type="button" data-x>Zpět</button><button type="button" class="pri" id="expOk">Exportovat</button></div>`);
+    $('expOk').onclick=async()=>{modal(`<h3>${ST_TAB?'Ukládám stazku…':'Exportuji…'}</h3><div class="nac" style="position:static;background:none;padding:10px"><div class="in"><div class="spin"></div></div></div><p class="hint">${ST_TAB?'Vytváří se tabulka.':'Probíhá vytváření souborů.'} Může to trvat až půl minuty.</p>`);
       try{if(!await stSync()&&ST_CEKA)throw Object.assign(new Error('Připojení k serveru není k dispozici.'),{sit:true});
-        const r=await api('stExport',{cur:stz()});if(r.archiv)DB.st.archiv.unshift(r.archiv);PDF={nazev:r.pdfNazev,b64:r.pdf};
-        modal(`<h3>Stazka exportována ✓</h3><p>Uloženo na Google Drive:<br><b>${esc(r.pdfNazev)}</b> + tabulka XLSX.</p><div class="mbtn"><button type="button" class="pri" id="pdfSend">Sdílet PDF</button></div><p style="margin-top:14px">Chcete stazku uzavřít? Odebere se z rozpracovaných, exportované soubory zůstanou uložené.</p><div class="mbtn"><button type="button" data-x>Ponechat otevřenou</button><button type="button" id="expClr">Uzavřít stazku</button><button type="button" class="pri" id="expDal">Pokračovat novou stazkou</button></div><p class="hint">„Pokračovat novou stazkou“ založí prázdnou stazku se stejným objednatelem, zakázkou a strojem.</p>`);$('expDal').onclick=()=>vycisti(true,false);
-        $('pdfSend').onclick=posliPdf;$('expClr').onclick=()=>vycisti(false,false);stPrekresli()}
-      catch(e){modal(`<h3>Export se nepovedl</h3><p>${esc(e.sit?'Připojení k serveru není k dispozici. Stazka zůstává rozpracovaná, zopakujte export po obnovení připojení.':e.message)}</p><div class="mbtn"><button type="button" class="pri" data-x>Zavřít</button></div>`)}}}
+        const r=await api('stExport',{cur:stz(),tab:ST_TAB?1:0});if(r.archiv)DB.st.archiv.unshift(r.archiv);PDF={nazev:r.pdfNazev,b64:r.pdf};
+        modal(`${ST_TAB?`<h3>Stazka uložena ✓</h3><p>Uloženo na Google Drive:<br><b>${esc(r.tab)}</b></p>`:`<h3>Stazka exportována ✓</h3><p>Uloženo na Google Drive:<br><b>${esc(r.pdfNazev)}</b> + tabulka XLSX.</p><div class="mbtn"><button type="button" class="pri" id="pdfSend">Sdílet PDF</button></div>`}<p style="margin-top:14px">Chcete stazku uzavřít? Odebere se z rozpracovaných, ${ST_TAB?'uložená tabulka zůstane':'exportované soubory zůstanou uložené'}.</p><div class="mbtn"><button type="button" data-x>Ponechat otevřenou</button><button type="button" id="expClr">Uzavřít stazku</button><button type="button" class="pri" id="expDal">Pokračovat novou stazkou</button></div><p class="hint">„Pokračovat novou stazkou“ založí prázdnou stazku se stejným objednatelem, zakázkou a strojem.</p>`);$('expDal').onclick=()=>vycisti(true,false);
+        if($('pdfSend'))$('pdfSend').onclick=posliPdf;$('expClr').onclick=()=>vycisti(false,false);stPrekresli()}
+      catch(e){modal(`<h3>${ST_TAB?'Stazku se nepodařilo uložit':'Export se nepovedl'}</h3><p>${esc(e.sit?'Připojení k serveru není k dispozici. Stazka zůstává rozpracovaná, zopakujte '+(ST_TAB?'uložení':'export')+' po obnovení připojení.':e.message)}</p><div class="mbtn"><button type="button" class="pri" data-x>Zavřít</button></div>`)}}}
 function tst(){const s=stz();const H=DB.st.archiv.filter(a=>a.kdo===S.kdo).sort((a,b)=>b.kdy-a.kdy),E=H.filter(a=>a.duvod==='export');
-  const radek=(a,btn)=>`<div class="hi"><div class="m"><b>${esc(a.data.zak||'bez zakázky')}</b> · ${esc(a.data.stroj)}<div>${kdyTxt(a.kdy)} · ${esc(a.data.obj.nazev||'bez objednatele')} · ${a.data.radky.length} ${rTxt(a.data.radky.length)}${btn?' · '+(a.duvod==='export'?'exportováno':esc(a.duvod)):''}</div></div><button type="button" class="mini" data-hn="${a.id}">Náhled</button>${btn}</div>`;
-  $('v-tst').innerHTML=`${stO().list.length>1?`<select id="stSel" aria-label="Která stazka">${stO().list.map(x=>`<option value="${esc(x.id)}"${x.id===s.id?' selected':''}>${esc((x.zak||'nová stazka')+' · '+(x.stroj||'–')+' · '+x.radky.length+' '+rTxt(x.radky.length))}</option>`).join('')}</select>`:''}<div class="sheetbar"><span class="note">Náhled vybrané stazky. Podpis a export se provádí v záložce Zápis. Poslední změna ${kdyTxt(s.zmena)}${ST_CEKA?' – čeká na uložení':' – uloženo'}.</span></div>
+  const radek=(a,btn,ved='')=>`<div class="hi"><div class="m"><b>${esc(a.data.zak||'bez zakázky')}</b> · ${esc(a.data.stroj)}<div>${kdyTxt(a.kdy)} · ${esc(a.data.obj.nazev||'bez objednatele')} · ${a.data.radky.length} ${rTxt(a.data.radky.length)}${btn?' · '+(a.duvod==='export'?(a.tab?'uloženo':'exportováno'):esc(a.duvod)):''}</div></div><button type="button" class="mini" data-hn="${a.id}">Náhled</button>${ved}${btn}</div>`;
+  $('v-tst').innerHTML=`${stO().list.length>1?`<select id="stSel" aria-label="Která stazka">${stO().list.map(x=>`<option value="${esc(x.id)}"${x.id===s.id?' selected':''}>${esc((x.zak||'nová stazka')+' · '+(x.stroj||'–')+' · '+x.radky.length+' '+rTxt(x.radky.length))}</option>`).join('')}</select>`:''}<div class="sheetbar"><span class="note">Náhled vybrané stazky. Podpis a ${ST_TAB?'uložení':'export'} se provádí v záložce Zápis. Poslední změna ${kdyTxt(s.zmena)}${ST_CEKA?' – čeká na uložení':' – uloženo'}.</span></div>
    <div class="paper">${papir(s)}</div>
-   <div class="hist"><h3>Exportované stazky</h3><p class="hint" style="margin-top:0">Soubory PDF a XLSX jsou uložené na Google Drive.</p>
-   ${E.length?E.map(a=>radek(a,'')).join(''):'<p class="hint">Zatím žádná.</p>'}
+   <div class="hist"><h3>${ST_TAB?'Uložené stazky':'Exportované stazky'}</h3><p class="hint" style="margin-top:0">${ST_TAB?'Stazky jsou uložené na Google Drive jako tabulky s podpisem.'+(JA.vedouci?' Ceny se doplňují v tabulce, tlačítko PDF ji převede i s nimi.':''):'Soubory PDF a XLSX jsou uložené na Google Drive.'}</p>
+   ${E.length?E.map(a=>radek(a,'',JA.vedouci&&a.url?`<a class="mini" href="${esc(a.url)}" target="_blank" rel="noopener">Tabulka</a><button type="button" class="mini" data-hp="${a.id}">PDF</button>`:'')).join(''):'<p class="hint">Zatím žádná.</p>'}
    ${DRIVE.url?`<a class="mini" style="display:inline-block;margin-top:10px;line-height:22px;text-decoration:none;color:inherit" href="${esc(DRIVE.url)}" target="_blank" rel="noopener">Otevřít složku na Google Drive</a>`:''}</div>
    <details class="det"><summary>Vyčistit nebo obnovit stazku</summary><p class="hint">Vyčištěnou stazku lze později obnovit.</p><button type="button" class="mini" id="stClr" style="color:var(--err)">Vyčistit vybranou stazku</button>
    ${H.map(a=>radek(a,`<button type="button" class="mini" data-ho="${a.id}">Obnovit</button>`)).join('')}</details>`;
@@ -1192,13 +1195,17 @@ function tst(){const s=stz();const H=DB.st.archiv.filter(a=>a.kdo===S.kdo).sort(
   $('stClr').onclick=()=>modal(`<h3>Vyčistit stazku?</h3><p>Současná stazka (${s.radky.length} řádků) se před vymazáním řádků uloží do historie.</p><label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="nech" checked style="width:22px;height:22px;min-height:0"> Ponechat objednatele, zakázku a stroj</label><div class="mbtn"><button type="button" data-x>Zrušit</button><button type="button" class="red" id="clrOk">Vyčistit</button></div>`)
     ||($('clrOk').onclick=()=>vycisti($('nech').checked,true));
   $('v-tst').querySelectorAll('[data-hn]').forEach(b=>b.onclick=async()=>{const a=DB.st.archiv.find(x=>x.id===b.dataset.hn);await dotahniPodpisy([a.data]);modal(`<h3>${esc(a.data.zak)} – ${kdyTxt(a.kdy)}</h3><div class="paper">${papir(a.data)}</div><div class="mbtn"><button type="button" data-x>Zavřít</button></div>`,true)});
+  $('v-tst').querySelectorAll('[data-hp]').forEach(b=>b.onclick=()=>stPdfCeny(b.dataset.hp));
   $('v-tst').querySelectorAll('[data-ho]').forEach(b=>b.onclick=()=>{const a=DB.st.archiv.find(x=>x.id===b.dataset.ho);
     modal(`<h3>Obnovit stazku?</h3><p>Stazka <b>${esc(a.data.zak)}</b> z ${kdyTxt(a.kdy)} se vrátí mezi rozpracované stazky.</p><div class="mbtn"><button type="button" data-x>Zrušit</button><button type="button" class="pri" id="hoOk">Obnovit</button></div>`);
     $('hoOk').onclick=async()=>{try{await stSync();const r=await api('stObnov',{id:a.id});stO().list.push(r.cur);stO().akt=r.cur.id;await dotahniPodpisy([r.cur]);zavri();tst();toast('Stazka obnovena mezi rozpracované ✓','ok')}
       catch(e){toast(e.sit?'Obnovení lze provést pouze s připojením.':e.message,'err',5000)}}})}
+/* PDF z tabulky na Disku, tak jak v ní právě jsou doplněné ceny – jen pro vedoucí */
+async function stPdfCeny(id){prace('Vytvářím PDF z tabulky…');try{const r=await api('stPdf',{id});PDF={nazev:r.nazev,b64:r.pdf};hotovo();modal(`<h3>PDF je připravené ✓</h3><p><b>${esc(r.nazev)}</b><br>Obsahuje údaje, které jsou teď v tabulce.</p><div class="mbtn"><button type="button" data-x>Zavřít</button><button type="button" class="pri" id="pdfSend">Sdílet PDF</button></div>`);$('pdfSend').onclick=posliPdf}
+  catch(e){hotovo();toast(e.sit?'PDF lze vytvořit jen s připojením.':e.message,'err',6000)}}
 async function vycisti(nech,arch){try{await stSync();const s=stz(),o=stO(),r=await api('stVycisti',{cur:s,nech,arch});if(r.archiv)DB.st.archiv.unshift(r.archiv);DIRTY.delete(s.id);if(r.cur)o.list[o.list.indexOf(s)]=r.cur;else{o.list.splice(o.list.indexOf(s),1);if(o.akt===s.id)o.akt=''}ST_CEKA=DIRTY.size>0;stZaloha();S.stEdit=null;zavri();stPrekresli();toast(nech?(arch?'Stazka vyčištěna, původní je v historii':'Založena nová stazka se stejnou zakázkou'):'Stazka uzavřena'+(arch?' – je v historii':''),'ok')}
   catch(e){toast(e.sit?'Tuto akci lze provést pouze s připojením.':e.message,'err',6000)}}
-let PDF=null;
+let PDF=null,ST_TAB=false;
 async function posliPdf(){if(!PDF)return;const bin=atob(PDF.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const blob=new Blob([u],{type:'application/pdf'});
   try{const f=new File([blob],PDF.nazev,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:PDF.nazev});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -1227,7 +1234,7 @@ async function start(){
     try{let ma=false;try{ma=!!localStorage.getItem(IKEY)}catch(x){}const pom=new Promise((_,r)=>{$('nacP').onclick=()=>r(Object.assign(new Error('Pokračuje se bez připojení.'),{sit:true}))}),cek=setTimeout(()=>{if(!ma||JAKO)return;$('nacH').textContent='Připojení je slabé nebo je server vytížený.';$('nacP').classList.remove('hide')},8000);
       try{d=await Promise.race([api('init',{}),pom])}finally{clearTimeout(cek);$('nacP').classList.add('hide')}DEN0=dnes();NACTENO_KDY=Date.now();if(!JAKO)try{localStorage.setItem(IKEY,JSON.stringify(d))}catch(x){try{localStorage.setItem(IKEY,JSON.stringify(Object.assign({},d,{st:Object.assign({},d.st,{podpisy:{}})})))}catch(y){}}}
     catch(e){let c=null;if(!JAKO)try{c=JSON.parse(localStorage.getItem(IKEY))}catch(x){}if(!(e.sit&&c))throw e;d=c;d.dnes=dnes();DEN0=dnes();NACTENO_KDY=Date.now();zPameti=true}
-    JA=d.ja;if(!JA0)JA0=JA.j;S.kdo=JA.j;
+    JA=d.ja;ST_TAB=(d.umi||[]).includes('stTab');if(!JA0)JA0=JA.j;S.kdo=JA.j;
     STROJE=d.stroje.map(x=>x.s===x.n?x.s:[x.s,x.n]);VS_STROJE=d.stroje.filter(x=>x.vs).map(x=>x.s===x.n?x.s:[x.s,x.n]);
     PREDVOLBA={};VOZ=new Set();d.stroje.forEach(x=>{if(x.mj)PREDVOLBA[x.s]=x.mj;if(x.voz)VOZ.add(x.s)});
     ZAK=d.zakazky||[];KLI=d.klienti||[];ZDROJE=d.zdroje||[];if(Array.isArray(d.jednotky)&&d.jednotky.length)JEDN=d.jednotky;DRIVE=d.drive||DRIVE;ZAK_KLI=d.zakKli||{};if(d.stroje.some(q=>jeDilna(q.s))){if(!ZAK.some(z=>bez(z)===bez(DILNA.zak)))ZAK.push(DILNA.zak);if(!ZAK_KLI[DILNA.zak])ZAK_KLI[DILNA.zak]=DILNA.kli}VS2=!!d.radkyVS;VZOR=d.vzorVS||null;
@@ -1370,7 +1377,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-27i';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-27j';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1()),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
