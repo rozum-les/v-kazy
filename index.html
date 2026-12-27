@@ -448,13 +448,14 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 #dnInfo:empty{display:none}
 #verze{display:none}
 @media(max-width:380px){.nov .bar .btn{font-size:16px;padding-left:8px;padding-right:8px}.nov .btn.sec#novy{padding:0 14px}}
-/* Jednotné zaoblení, stejné pravidlo jako v RCM: bloky 18, okna 30, všechno jednořádkové (pole, výběry, tlačítka, přepínače) je pilulka, víceřádkové 18 */
-.nov{--R:18px}
+/* Jednotné zaoblení, stejné pravidlo jako v RCM: bloky 28, vnitřní a víceřádkové 18, okna 30, všechno jednořádkové (pole, výběry, tlačítka, přepínače) je pilulka */
+.nov{--R:28px;--Ri:18px}
 .nov :is(input:not([type=checkbox]):not([type=radio]),select){border-radius:999px;padding-inline:18px}
-.nov textarea{border-radius:var(--R)}
+.nov textarea{border-radius:var(--Ri)}
 .nov .tm{border-radius:999px}.nov .tm select{padding-inline:0!important;border-radius:0}.nov .tm button{border-radius:999px}
-.nov .srad.ed{border-radius:var(--R)}
-.nov .nTyd button,.nov .vyk,.nov .sti,.nov .det,.nov .det summary,.nov .hint,.nov .hint.plny,.nov .cell,.nov .sugl,.nov canvas.pad,.nov .testbar,.nov .card,.nov .hist,.nov .drvcard,.nov .paper,.nov .ask{border-radius:var(--R)}
+.nov .srad.ed{border-radius:var(--Ri)}
+.nov .nTyd button,.nov .vyk,.nov .sti,.nov .det,.nov .det summary,.nov .hint,.nov .hint.plny,.nov .cell,.nov .sugl,.nov canvas.pad,.nov .testbar{border-radius:var(--Ri)}
+.nov .card,.nov .hist,.nov .drvcard,.nov .paper,.nov .ask{border-radius:var(--R)}
 .nov :is(.btn,.add,#pridat,.mini,.chips button,.mbtn button,.ask button,.nac button,.testbar button),.nov .srad .a button,.nov header select#kdo,.nov .toast,#nMe,#nMe button,#nSt,#nDok,#nDok .nz,.nov :is(#vsPrest,#stPrest),.nSeg,.nov :is(#vsPrest,#stPrest) button,.nSeg button,.nSeg .nz{border-radius:999px}
 .mdlk,.nov .mbox{border-radius:30px}
 @keyframes nBl{0%,60%{box-shadow:0 0 0 6px color-mix(in srgb,#d0021b 16%,transparent);background-color:color-mix(in srgb,#d0021b 9%,var(--card))}}
@@ -1344,7 +1345,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-27e';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-27f';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1()),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
