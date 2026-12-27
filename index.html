@@ -169,7 +169,7 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
         <label class="l first">Stroj</label><select id="vpStroj" aria-label="Stroj"></select>
         <label class="l" for="vpZak">Zakázka</label>
         <div class="sug"><input id="vpZak" class="zak" autocomplete="off" placeholder="Vyberte ze seznamu nebo napište"><div class="sugl"></div></div>
-        <label class="l" for="vpPopis">Popis práce</label><input id="vpPopis" placeholder="např. kácení nůžky, firma, dílna">
+        <label class="l" for="vpPopis">Popis práce</label><input id="vpPopis" placeholder="např. kácení, servis, údržba">
         <div class="row" id="vpCasy"></div>
         <div class="sum"><span>Nasazení</span><span id="vpH">–</span></div>
       </div>
@@ -1310,7 +1310,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-27a';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-27b';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1()),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
