@@ -1004,19 +1004,9 @@ a.hgrn,.hgrn{display:inline-flex;align-items:center;gap:8px;justify-self:start;m
 
 /* ===== jednotná šířka celé aplikace =====
    Hlavička, nadpis i obsah mají na všech stránkách stejné okraje, takže se při přepínání nic neposouvá.
-   Na širokém displeji (iPad na šířku, Mac) jsou formuláře ve dvou sloupcích, aby pole nebyla roztažená přes celou šířku. */
+   Všechny bloky jsou pod sebou přes celou šířku, bez volných míst vedle sebe (Patrik 28. 12. 2026). */
 .nov header,.nTit,.nov main,.nov main.wide,.qSir .nov main,.qSir.nov main,.qSir main,.qSir header,.qSir .nTit,.bar .in,.barch,.nPr #nNah{max-width:1320px!important}
 .nov .testbar{max-width:1288px}
-@media(min-width:1000px){
- #fVP,#fVS,#fST{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:20px;align-items:start}
- /* stazka: vlevo výběr a údaje, vpravo širší pracovní část s řádky; levé bloky drží u sebe, i když je pravá část dlouhá */
- #fST{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:auto auto 1fr}
- #fST>#stSeznam{grid-column:1;grid-row:1}
- #fST>#stHead{grid-column:1;grid-row:2}
- #fST>#stDrv{grid-column:1;grid-row:3;align-self:start}
- #fST>#stForm{grid-column:2;grid-row:1/span 3;align-self:start}
- #fVP>.nDop,#fVS>#vsDopln{position:sticky;top:14px}
-}
 
 /* hlavička zakázky: údaje vlevo, tlačítka vpravo; když se vedle sebe nevejdou, tlačítka jdou pod údaje (dřív se text lámal po písmenech) */
 .qZf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px}
@@ -1946,7 +1936,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-28c';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-28e';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1())&&!HR_PISE(),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
@@ -2041,8 +2031,8 @@ function hKresli(){if(H.zp)return hForm();const L=vyber1(),mp=H.poh==='mapa';H.m
  if(mp){const v=hr()[H.vyb],k=v&&maP(v)?{la:v.la,lo:v.lo,z:16}:vyrez(L);H.mapa=mapa($('hM'),{...k,piny:vyber1,klik:()=>{if(H.vyb){H.vyb='';hKarta()}}});hKarta()}}
 function hSez(L){if(!L.length)return`<div class="card hNic">${H.nacitam&&!H.kdy?'<span class="toc"></span>Načítám hromady…':H.hot?'Zatím žádná seštěpkovaná hromada.':'Žádná hromada nečeká na štěpkování.'}</div>`;const Z=[...new Set(L.slice().sort(nov).map(h=>h.zak))];
  return Z.map(z=>{const X=L.filter(h=>h.zak===z).sort(nov);return`<div class="card hSk"><h3>${esc(z)}<span>${prm(sumA(X.map(h=>+h.mn||0)))}</span></h3>${X.map(h=>`<button type="button" class="hPo" data-hd="${esc(h.id)}">${bod(h.vl)}<span><b>${prm(h.mn)}</b>${tg(h)}</span><small>${h.ceka?'Čeká na odeslání · ':''}${h.st?`${stv(h)}${h.sd?' '+dTxt(h.sd):''}${h.sk?' · '+esc(h.sk):''}`:`${esc(h.kdo)}${h.d?' · '+dTxt(h.d):''}`}</small>${h.pozn?`<small class="hPz">${esc(h.pozn)}</small>`:''}<span class="hVz">${odsud(h)}${nik('dal',17)}</span></button>`).join('')}</div>`}).join('')}
-function hKarta(){const el=$('hM');if(!el)return;el.querySelector('.hKa')?.remove();const h=hr()[H.vyb];el.querySelector('.hTady').classList.toggle('hide',!!h);el.querySelectorAll('.hPin').forEach(p=>p.classList.toggle('on',p.dataset.pin===H.vyb));if(!h)return;
- el.insertAdjacentHTML('beforeend',`<div class="hKa nGl"><div class="hKn">${prm(h.mn)}${tg(h)}</div><p><b>${esc(h.zak)}</b> · ${esc(h.kli)}<br>${h.st?stv(h)+(h.sd?' '+dTxt(h.sd):''):esc(h.kdo)+(h.d?' · '+dTxt(h.d):'')}${odsud(h)?' · '+odsud(h)+' odsud':''}${h.pozn?`<br><span class="hPz">${esc(h.pozn)}</span>`:''}</p><div class="hTl"><button type="button" data-hd="${esc(h.id)}">Podrobnosti</button><a href="${trasa(h)}" target="_blank" rel="noopener">Navigovat</a></div></div>`)}
+/* malá karta pod mapou se už neukazuje; vybraná hromada (po „Ukázat na mapě“) je jen zvýrazněná */
+function hKarta(){const el=$('hM');if(!el)return;el.querySelector('.hKa')?.remove();el.querySelectorAll('.hPin').forEach(p=>p.classList.toggle('on',p.dataset.pin===H.vyb))}
 function hDet(h){const ed=smi(h),p=maP(h);modal(`<div class="hDe"><h3 class="hKn">${jm(h)}${tg(h)}</h3>${p&&H.klic?`<div class="hMap nah" id="hNa"${H.poh==='mapa'?'':' role="button" tabindex="0" aria-label="Ukázat na mapě"'}>${H.poh==='mapa'?'':'<span class="hStav nGl">Ukázat na mapě</span>'}</div>`:''}<dl><dt>Stav</dt><dd><b>${stv(h)}</b>${h.st&&(h.sk||h.sd)?`<br><small>${[esc(h.sk),h.sd&&dTxt(h.sd)].filter(Boolean).join(', ')}</small>`:''}${h.ceka?'<br><small>Čeká na odeslání</small>':''}</dd><dt>Množství</dt><dd><b>${prm(h.mn)}</b></dd><dt>Zakázka</dt><dd>${esc(h.zak)}</dd><dt>Klient</dt><dd>${esc(h.kli)}</dd><dt>Vyvezl</dt><dd>${[esc(h.kdo),h.d&&dTxt(h.d)].filter(Boolean).join(', ')}</dd><dt>Poloha</dt><dd>${sou(h)}${odsud(h)?`<br><small>${odsud(h)} odsud</small>`:''}</dd>${h.pozn?`<dt class="ce">Poznámka</dt><dd class="ce">${esc(h.pozn).replace(/\n/g,'<br>')}</dd>`:''}</dl>
  <div class="hTc">${p?`<a href="${trasa(h)}" target="_blank" rel="noopener">Navigovat v Mapy.com</a>`:''}${h.st?'<button type="button" class="tm" data-stv="">Vrátit k štěpkování</button>':'<button type="button" class="tm p sir" data-stv="s">Seštěpkováno</button>'}<span class="tri"${ed?'':' style="grid-template-columns:1fr"'}>${ed?'<button type="button" id="hUp">Upravit</button><button type="button" id="hSm">Smazat</button>':''}<button type="button" data-x>Zavřít</button></span></div></div>`);
  if($('hNa')){mapa($('hNa'),{la:h.la,lo:h.lo,z:14.5,ja:false,pevna:1,piny:()=>[h]});$('hNa').onclick=e=>{if(e.target.closest('a')||H.poh==='mapa')return;zavri();{H.poh='mapa';H.hot=!!h.st;H.fil='';H.vyb=h.id;hKresli();scrollTo(0,0)}}}
@@ -2087,7 +2077,8 @@ function hForm(){const z=H.zp,zac=maP(z)?{la:z.la,lo:z.lo,z:16.5}:JA_P?{la:JA_P.
   try{const v=await hPosli({akce:'hrUloz',klic:z.id,popis:`${jm(z)} ${prm(r.mn)}, ${r.zak}`,data:{r}});const n=hr()[z.id];if(H.zp!==z)return;H.fil='';H.hot=!!(n&&n.st);H.vyb=H.poh==='mapa'?z.id:'';if(S.tab==='hr')pryc();else{H.zp=null;kon()}toast(v==='ceka'?HL_C:z.uprava?'Změny uloženy ✓':'Hromada uložena ✓',v==='ceka'?'':'ok',v==='ceka'?4000:2500)}
   catch(e){if(H.zp===z&&$('hUl')){$('hUl').classList.remove('ukl');ber()}toast(e.message,'err',6000)}}}
 sek.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(b=q('[data-hp]')){H.poh=b.dataset.hp;H.vyb='';return hKresli()}if(q('[data-hn]'))return hOtevri();if(b=q('[data-hh]')){H.hot=!!b.dataset.hh;H.vyb='';return hKresli()}if(b=q('[data-hd]')){const h=hr()[b.dataset.hd];return h&&hDet(h)}
- if(b=q('[data-pin]')){H.vyb=b.dataset.pin;const h=hr()[H.vyb];if(!h)return;hKarta();H.mapa.na(h.lo,h.la,Math.max(H.mapa.z,13),70);return}
+ /* klepnutí na špendlík otevře rovnou okno hromady se všemi údaji a tlačítky, bez mezikroku s malou kartou */
+ if(b=q('[data-pin]')){const h=hr()[b.dataset.pin];return h&&hDet(h)}
  if(b=q('[data-hm]')){const k=b.dataset.hm;if(k==='vr'){VR=VR==='aerial'?'outdoor':'aerial';tichy(()=>localStorage.setItem('vykazy_mapa',VR));b.classList.toggle('sviti',VR==='aerial');b.setAttribute('aria-pressed',VR==='aerial');H.mapa.znovu()}
   else if(k==='ja'){if(H.zp)return H.gps();b.classList.add('hleda');let prv=true;poloha(g=>{if(S.tab!=='hr'||H.zp||!H.mapa)return;H.mapa.dej();if(prv){prv=false;H.mapa.na(g.lo,g.la,Math.max(H.mapa.z,14.5))}},c=>{b.classList.remove('hleda');if(c&&S.tab==='hr')toast(P_CH[c]+(c===1?'. Povolte ji v nastavení telefonu.':'.'),'err',4000)})}
   else H.mapa.zoom(k==='+'?1:-1)}});
