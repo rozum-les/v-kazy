@@ -786,6 +786,7 @@ html[data-hgmod=r] #pan .cs_:not([data-k=cesta],[data-k=zrez],[data-k=ziz]),html
 .qW .card>h3{margin:0 0 10px}
 .qW .card p{margin:0 0 8px;font-size:16px;line-height:23px}.qW .card p:last-child{margin-bottom:0}
 .qNic{color:var(--mut)}
+.qOd{color:inherit;font-weight:500;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;padding:6px 0}
 /* položka plánu */
 .qIt{display:flex;align-items:center;gap:11px;width:100%;min-height:50px;margin:0;padding:7px 12px;border:0;border-radius:18px;background:light-dark(#0000000a,#ffffff0f);color:var(--ink);text-align:left;cursor:pointer}
 .qIt+.qIt{margin-top:6px}
@@ -991,6 +992,7 @@ html.ext :is(#nDok [data-n=ST],#nSeg [data-t=tst],.seg [data-k=ST],#tabs [data-t
 .qFt{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:0;border-radius:18px;padding:0;margin:0;background:light-dark(#0000000d,#ffffff14) center/cover;color:var(--mut);cursor:zoom-in}
 #qFv{position:fixed;inset:0;z-index:900;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;gap:12px;padding:20px;background:#000000d9}
 #qFv[hidden]{display:none}
+#qFv img.nah{width:min(100%,900px);filter:blur(5px)}
 #qFv img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:18px}
 #qFv button{border:0;border-radius:999px;min-height:44px;padding:0 22px;background:#ffffff26;color:#fff;font:500 15px/1 Inter,sans-serif}
 .qKdy{margin:14px 6px 0;font-size:13.5px;color:var(--mut)}
@@ -2002,7 +2004,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-28g';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-28h';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1())&&!HR_PISE(),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
@@ -2446,8 +2448,12 @@ const termin=z=>ok(z.ter)?hF(hZI(z.ter))+' '+hRk(hZI(z.ter)):'';
 const dlouhy=d=>{const D=hDt(d);return HDL[hW(d)]+' '+D.getUTCDate()+'. '+HM2[D.getUTCMonth()]},den=()=>Q.d??hDnes();
 /* ---------- práce: popis, úkoly a fotky ze zápisu v plánu ---------- */
 const ukoly=x=>{const p=pr(x);return p.uk.length?`<div class="qTd">${p.uk.map((u,k)=>`<button type="button" class="qRo" tabindex="-1" aria-pressed="${!!u[1]}"><i>${u[1]?nik('fajf',15):''}</i><span>${esc(u[0])}</span></button>`).join('')}</div>`:''};
-const fotky=x=>x.fot.length?`<div class="qFo">${x.fot.map(f=>`<figure><button type="button" class="qFt" data-qfo="${esc(f[3]||'')}"${f[4]?` style="background-image:url(${f[4]})"`:''} aria-label="Otevřít fotku">${f[4]?'':nik('fot',24)}</button><figcaption><b>${esc(f[0]||'')}</b><small>${[f[1],f[2]].filter(Boolean).map(esc).join(' · ')}</small></figcaption></figure>`).join('')}</div>`:'';
-const popis=x=>{const p=pr(x);return p.po?p.po.split('\n').map(t=>`<p>${esc(t)}</p>`).join(''):'<p class="qNic">Popis práce zatím není vyplněný.</p>'};
+/* jméno souboru z telefonu není popis fotky */
+const fotJ=n=>/^(image|obrázek|blob|(img|dsc|dscn|pxl|photo)[ _-]?\d.*|\d{8}[_-]\d{6}.*|[0-9a-f]{8}-[0-9a-f]{4}-.*)?$/i.test(String(n||'').trim())?'':n;
+const fotky=x=>x.fot.length?`<div class="qFo">${x.fot.map(f=>`<figure><button type="button" class="qFt" data-qfo="${esc(f[3]||'')}"${PFO[f[3]]||f[4]?` style="background-image:url(${PFO[f[3]]||f[4]})"`:''} aria-label="Otevřít fotku">${PFO[f[3]]||f[4]?'':nik('fot',24)}</button><figcaption><b>${esc(fotJ(f[0]))}</b><small>${[f[1],f[2]].filter(Boolean).map(esc).join(' · ')}</small></figcaption></figure>`).join('')}</div>`:'';
+/* odkazy v popisu práce jdou otevřít přímo v textu */
+const odkT=s=>{let o='',i=0;s=String(s||'');for(const m of s.matchAll(/(?:https?:\/\/|www\.)[^\s<>"„“]+/gi)){let u=m[0].replace(/[.,;:!?\]]+$/,'');if(/\)$/.test(u)&&!u.includes('('))u=u.slice(0,-1);o+=esc(s.slice(i,m.index))+`<a class="qOd" href="${esc(/^www\./i.test(u)?'https://'+u:u)}" target="_blank" rel="noopener">${esc(u)}</a>`;i=m.index+u.length}return o+esc(s.slice(i))};
+const popis=x=>{const p=pr(x);return p.po?p.po.split('\n').map(t=>`<p>${odkT(t)}</p>`).join(''):'<p class="qNic">Popis práce zatím není vyplněný.</p>'};
 const hotUk=x=>{const u=pr(x).uk;return u.length?`${u.filter(v=>v[1]).length} z ${u.length}`:''};
 /* jedna práce v úkolech na den */
 const prace=(x,d)=>{const p=pr(x);return`<article class="qPc"><div class="qPh"><i class="hgB s-${x.s}"></i><div><b>${esc(x.n)}</b><small>${[hZn(x).map(esc).join(' + '),x.t&&esc(x.t),x.a!==x.b&&hKdy(x.a,x.b),x.s==='n'?'ještě se potvrdí':x.s!=='p'&&HST[x.s][0].toLowerCase()].filter(Boolean).join(' · ')}</small></div>${x.z.length?`<button type="button" class="qZo" data-qzd="${x.z[0]}">Zakázka${nik('dal',16)}</button>`:''}</div>
@@ -2550,10 +2556,21 @@ function plVem(r){const zx=HZ[Q.z]?.x,hx=HZ[Q.hz]?.x;Object.assign(PL,{kdy:r.kdy
  HDEP=[];for(const d of r.prace||[])for(const q of d.nv||[])if(N[d.id]&&N[q])HDEP.push([N[d.id],N[q]]);HID=HP.length+1;HZAS=[];
  Q.z=zx!=null&&ZX[zx]!=null?ZX[zx]:-1;Q.hz=hx!=null&&ZX[hx]!=null?ZX[hx]:-1;if(Q.c&&HSK[Q.c]==null&&Q.c!==S.kdo)Q.c=''}
 let plB=0,plT=0;
-function plNacti(sila){if(plB||!sila&&Date.now()-plT<9e4)return;plB=1;api('plan',{jako:JAKO}).then(r=>{plT=Date.now();PL.chyba='';plVem(r);try{localStorage.setItem(PKEY,JSON.stringify(r))}catch(e){}},e=>{PL.chyba=String(e&&e.message||e||'Plán se nepodařilo načíst.')}).finally(()=>{plB=0;if(S.tab==='pl'&&!$('modal').classList.contains('on')){nPo();kr()}})}
-/* celá fotka u práce se bere ze serveru, do té doby je vidět náhled */
-const PFO={};function plFoto(b){const id=b.dataset.qfo,nah=(/url\(["']?(.*?)["']?\)/.exec(b.getAttribute('style')||'')||[])[1]||'';let v=$('qFv');if(!v){v=document.createElement('div');v.id='qFv';v.setAttribute('role','dialog');v.setAttribute('aria-label','Fotka');document.body.append(v);v.addEventListener('click',()=>{v.hidden=true;v.innerHTML=''})}
- v.hidden=false;v.innerHTML=`<img src="${esc(PFO[id]||nah)}" alt="Fotka"><button type="button">Zavřít</button>`;if(PFO[id]||!id)return;api('planFoto',{id,jako:JAKO}).then(r=>{PFO[id]=`data:${r.typ};base64,${r.data}`;if(!v.hidden)v.querySelector('img').src=PFO[id]},e=>{if(!v.hidden)toast(String(e&&e.message||'Fotku se nepodařilo načíst.'),'err')})}
+function plNacti(sila){if(plB||!sila&&Date.now()-plT<9e4)return;plB=1;api('plan',{jako:JAKO}).then(r=>{plT=Date.now();PL.chyba='';plVem(r);pfUklid();try{localStorage.setItem(PKEY,JSON.stringify(r))}catch(e){}},e=>{PL.chyba=String(e&&e.message||e||'Plán se nepodařilo načíst.')}).finally(()=>{plB=0;if(S.tab==='pl'&&!$('modal').classList.contains('on')){nPo();kr()}})}
+/* V plánu je jen malý náhled. Celá fotka se dočte hned, jak je náhled na obrazovce, a zůstane v telefonu, takže je vidět i bez signálu. Fotky prací, které už v plánu nejsou, se z telefonu smažou. */
+const PFO={},PFC={},PFX={},PFQ=[];let PFB=0,PFU=0;
+const pfS=(f,z)=>new Promise(a=>{try{const o=indexedDB.open('rozum-vykazy-fotky',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>a();o.onsuccess=()=>{const d=o.result;try{const x=d.transaction('f',z?'readwrite':'readonly'),r=f(x.objectStore('f'));x.oncomplete=()=>{d.close();a(r?.result)};x.onabort=()=>{d.close();a()}}catch(e){d.close();a()}}}catch(e){a()}});
+const pfDalsi=()=>{while(PFB<2&&PFQ.length){const[f,a,n]=PFQ.shift();PFB++;f().then(a,n).finally(()=>{PFB--;pfDalsi()})}};
+function pfCela(id){if(PFO[id])return Promise.resolve(PFO[id]);return PFC[id]??=(async()=>{try{const m=await pfS(s=>s.get(id));if(m&&m.b)return PFO[id]=URL.createObjectURL(new Blob([m.b],{type:m.t}));
+ const r=await new Promise((a,n)=>{PFQ.push([()=>api('planFoto',{id,jako:JAKO}),a,n]);pfDalsi()}),b=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0)).buffer;pfS(s=>{s.put({b,t:r.typ},id)},1);return PFO[id]=URL.createObjectURL(new Blob([b],{type:r.typ}))}finally{delete PFC[id]}})()}
+const pfNa=e=>{const id=e.dataset.qfo;if(!id||Date.now()-(PFX[id]||0)<3e4)return;pfCela(id).then(u=>{for(const x of document.querySelectorAll('[data-qfo]'))if(x.dataset.qfo===id){x.style.backgroundImage=`url(${u})`;x.replaceChildren()}},()=>{PFX[id]=Date.now()})},
+ pfOko=window.IntersectionObserver?new IntersectionObserver(E=>{for(const x of E)if(x.isIntersecting){pfOko.unobserve(x.target);pfNa(x.target)}},{rootMargin:'300px'}):null;
+function pfOstre(){for(const e of document.querySelectorAll('[data-qfo]'))if(!e._o){e._o=1;if(e.dataset.qfo&&!PFO[e.dataset.qfo])pfOko?pfOko.observe(e):pfNa(e)}}
+let pfC=0;new MutationObserver(()=>{if(S.tab!=='pl')return;clearTimeout(pfC);pfC=setTimeout(pfOstre,60)}).observe(document.body,{childList:true,subtree:true});
+const pfUklid=()=>{if(PFU||!HP.length)return;PFU=1;const J=new Set(HP.flatMap(x=>(x.fot||[]).map(f=>f[3])));pfS(s=>{const r=s.getAllKeys();r.onsuccess=()=>{for(const k of r.result)if(!J.has(k))s.delete(k)}},1)};
+function plFoto(b){const id=b.dataset.qfo,nah=(/url\(["']?(.*?)["']?\)/.exec(b.getAttribute('style')||'')||[])[1]||'';let v=$('qFv');if(!v){v=document.createElement('div');v.id='qFv';v.setAttribute('role','dialog');v.setAttribute('aria-label','Fotka');document.body.append(v);v.addEventListener('click',()=>{v.hidden=true;v.innerHTML=''})}
+ const je=!!PFO[id]||!id,z=v._z=Date.now(),hot=()=>!v.hidden&&v._z===z;v.hidden=false;v.innerHTML=`<img src="${esc(PFO[id]||nah)}" alt="Fotka"${je?'':' class="nah"'}><button type="button">${je?'Zavřít':'Načítám celou fotku…'}</button>`;if(je)return;const t=v.querySelector('button');
+ pfCela(id).then(u=>{if(hot()){const i=v.querySelector('img');i.src=u;i.className='';t.textContent='Zavřít'}},e=>{if(hot()){t.textContent='Zavřít';toast(navigator.onLine===false?'Bez signálu je vidět jen náhled. Celá fotka se načte po připojení.':String(e&&e.message||'Fotku se nepodařilo načíst.'),'err')}})}
 try{const r=JSON.parse(localStorage.getItem(PKEY)||'null');if(r)plVem(r)}catch(e){}
 setInterval(()=>{if(S.tab==='pl'&&!document.hidden)plNacti()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='pl')plNacti()});
 /* Nástěnka je hlavní pracovní plocha: když už je plán v telefonu a člověk v něm je, aplikace se otevře na ní. Plán se po startu načte na pozadí, aby byl příště po ruce. */
