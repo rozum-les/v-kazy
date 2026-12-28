@@ -1001,6 +1001,30 @@ html.qCele.nov::after,html.qCele .nov::after,html.qCele body.nov::after{display:
 a.hgrn,.hgrn{display:inline-flex;align-items:center;gap:8px;justify-self:start;min-height:38px;padding:0 14px;border-radius:999px;background:light-dark(#0000000d,#ffffff14);color:var(--ink);font:500 14px/1.2 Inter,sans-serif;text-decoration:none!important}
 .hcb.hc-red{background:light-dark(#fbe9e7,#43211e)}.hcb.hc-yellow{background:light-dark(#fcf5dd,#3c3316)}.hcb.hc-blue{background:light-dark(#e6f0f6,#1b3240)}.hcb.hc-green{background:light-dark(#eaf3ea,#1f3426)}.hcb.hc-orange{background:light-dark(#fcefe2,#402c1b)}.hcb.hc-purple{background:light-dark(#efeaf6,#2e2640)}.hcb.hc-pink{background:light-dark(#f8e8ef,#402233)}.hcb.hc-gray,.hcb.hc-brown{background:light-dark(#0000000d,#ffffff14)}
 
+
+/* ===== jednotná šířka celé aplikace =====
+   Hlavička, nadpis i obsah mají na všech stránkách stejné okraje, takže se při přepínání nic neposouvá.
+   Na širokém displeji (iPad na šířku, Mac) jsou formuláře ve dvou sloupcích, aby pole nebyla roztažená přes celou šířku. */
+.nov header,.nTit,.nov main,.nov main.wide,.qSir .nov main,.qSir.nov main,.qSir main,.qSir header,.qSir .nTit,.bar .in,.barch,.nPr #nNah{max-width:1320px!important}
+.nov .testbar{max-width:1288px}
+@media(min-width:1000px){
+ #fVP,#fVS,#fST{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:20px;align-items:start}
+ /* stazka: vlevo výběr a údaje, vpravo širší pracovní část s řádky; levé bloky drží u sebe, i když je pravá část dlouhá */
+ #fST{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);grid-template-rows:auto auto 1fr}
+ #fST>#stSeznam{grid-column:1;grid-row:1}
+ #fST>#stHead{grid-column:1;grid-row:2}
+ #fST>#stDrv{grid-column:1;grid-row:3;align-self:start}
+ #fST>#stForm{grid-column:2;grid-row:1/span 3;align-self:start}
+ #fVP>.nDop,#fVS>#vsDopln{position:sticky;top:14px}
+}
+
+/* hlavička zakázky: údaje vlevo, tlačítka vpravo; když se vedle sebe nevejdou, tlačítka jdou pod údaje (dřív se text lámal po písmenech) */
+.qZf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px}
+.qZf>.qFa{flex:1 1 340px;min-width:0}
+.qZf>.qAk{flex:0 1 auto}
+/* mezi hlavičkou zakázky a blokem s informacemi je stejná mezera jako mezi ostatními bloky */
+.qW>.qZh+*{margin-top:12px}
+
 </style>
 <script>
 {
@@ -1922,7 +1946,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2026-12-28b';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2026-12-28c';let nvKdy=0;const nvJdi=()=>oknoVerze({ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1())&&!HR_PISE(),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
@@ -2189,7 +2213,7 @@ function hOsaH(v,o){const a=o.a,b=o.b,n=b-a+1,dw=o.dw,wk=dw<26?dw:Math.round(dw*
  let mes='',dny='',vol='',poz='';for(let i=0;i<n;){let j=i;while(j<n&&hMs(a+j)===hMs(a+i))j++;mes+=`<div style="width:${X[j]-X[i]}px"><span>${HMN[hMs(a+i)][0].toUpperCase()+HMN[hMs(a+i)].slice(1)} ${hRk(a+i)}</span></div>`;i=j}
  const Gn=G.filter(g=>g.n),vz=Gn.length>1&&Gn.every(g=>HM.zav[v.k+'|'+g.n]),roh1=Gn.length>1&&o.lw>=120?`<button class="hgsb${vz?' zav':''}" data-hgsb="${vz?0:1}">${ik('dal',14)}<span>${vz?'Rozbalit vše':'Sbalit vše'}</span></button>`:'',roh2=!cte&&v.typ==='zak'&&o.lw>=150?`<button class="hgsb hgsp" data-hgpr aria-pressed="${!!HM.vse}" title="${HM.vse?'Schovat skupiny, ve kterých zatím nic není':'Ukázat i skupiny, ve kterých zatím nic není, ať jde plánovat rovnou do nich'}"><i>${HM.vse?ik('fajf',11):''}</i><span>Prázdné řádky</span></button>`:'';
  const lid=v.typ==='lide'&&dw>=26?HLI.find(g=>g[0]===v.sk)[1].map(q=>q[0]):null;
- for(let i=0;i<n;i++){const d=a+i,w=X[i+1]-X[i],vl=hVol(d),sv=hSv(d),tyd=dw<26;
+ for(let i=0;i<n;i++){const d=a+i,w=X[i+1]-X[i],vl=hVol(d),sv=hSv(d)&&hW(d)<5,tyd=dw<26;
   if(tyd){if(hW(d)===0){let j=Math.min(n,i+7);dny+=`<button data-hgd="${d}" style="width:${X[j]-X[i]}px" class="ty${t>=d&&t<d+7?' dn':''}"><b>${hF(d)}</b></button>`}}
   else dny+=`<button data-hgd="${d}" style="width:${w}px" class="${vl?'v':''}${sv?' sv':''}${d===t?' dn':''}${w<22?' u':''}" aria-label="${HDL[hW(d)]} ${hF(d)}${sv?', svátek':''}"${sv?' title="Svátek"':''}>${w<30?'':`<small>${HDW[hW(d)]}</small>`}<b>${hDn(d)}</b></button>`;
   if(lid){const N=vl?[]:lid.filter(j=>!HP.some(x=>x.c===j&&x.a<=d&&x.b>=d));vol+=`<button style="width:${w}px"${N.length?` data-hgvol="${d}" title="Bez práce: ${esc(N.join(', '))}"`:' disabled'}>${N.length||''}</button>`}
