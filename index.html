@@ -1169,7 +1169,7 @@ function zFronty(){for(const p of FRONTA){if(p.tab==='wb')continue;if(p.tab==='h
 /* okénko nahoře je jen pro zápis, který server odmítl: ten sám neodejde a někdo ho musí opravit */
 function ukazStav(){stavK();const o=FRONTA.filter(p=>p.chyba).length;$('stav').classList.toggle('hide',!o);if(!o)return;$('stavT').textContent=`${o===1?'1 zápis':o<5?o+' zápisy':o+' zápisů'} server nepřijal. Zkontrolujte ${o===1?'ho':'je'}.`;$('stavB').textContent='Zobrazit'}
 function odeslatFrontu(znovu){if(odesilam)return odesilam;if(UKLADAM)return Promise.resolve();if(znovu)FRONTA.forEach(p=>delete p.chyba);
-  odesilam=(async()=>{try{for(;;){const p=FRONTA.find(x=>!x.chyba);if(!p){PLNO=false;break}
+  odesilam=(async()=>{await null;try{for(;;){const p=FRONTA.find(x=>!x.chyba);if(!p){PLNO=false;break}
     const pryc=()=>{FRONTA=FRONTA.filter(x=>x!==p)};
     try{const r=await api(p.akce,p.data);const byla=FRONTA.includes(p);pryc();ulozFrontu();if(p.tab==='wb')WB_HOT(p,r);else if(byla){if(r)DB[p.tab][p.klic]=r;else delete DB[p.tab][p.klic];zFronty()}}
     catch(e){if(e.sit){PLNO=!!e.plno;break}if(FRONTA.includes(p)){p.chyba=e.message;ulozFrontu();toast(`${p.popis} server nepřijal: ${e.message}`,'err',7000)}}}
@@ -1773,7 +1773,7 @@ function stPlan(){DIRTY.add(stz().id);ST_CEKA=true;stZaloha();clearTimeout(stTim
 function stZaloha(){try{if(DIRTY.size)localStorage.setItem(SKEY,JSON.stringify({kdo:S.kdo,list:stO().list.filter(x=>DIRTY.has(x.id))}));else localStorage.removeItem(SKEY)}catch(e){}}
 function stOdeber(x){const o=stO();o.list.splice(o.list.indexOf(x),1);if(o.akt===x.id)o.akt='';DIRTY.delete(x.id);ST_CEKA=DIRTY.size>0;stZaloha();api('stVycisti',{cur:x,nech:false,arch:false}).catch(()=>{})}
 async function stSync(){if(stBezi)return stBezi;
-  stBezi=(async()=>{const kdo=S.kdo;
+  stBezi=(async()=>{await null;const kdo=S.kdo;
     try{for(const id of [...DIRTY]){const s=stO().list.find(x=>x.id===id);if(!s){DIRTY.delete(id);continue}if(stDup(s))continue;const z=s.zmena;
         for(const r of s.radky){if(r.podpis&&r.podpis.startsWith('data:')){const png=r.podpis;const pid=await api('stPodpis',{png});PODPISY[pid]=png;if(r.podpis===png)r.podpis=pid}}
         if(s.podpis&&s.podpis.startsWith('data:')){const png=s.podpis;const pid=await api('stPodpis',{png});PODPISY[pid]=png;if(s.podpis===png)s.podpis=pid}
