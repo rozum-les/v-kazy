@@ -1131,7 +1131,7 @@ let S_FOTO={vp:[],vs:[]};
 /* ---------- spojení se serverem ---------- */
 /* sjednocení hlášek ze serveru */
 /* dočasná potíž na straně serveru: zápis zůstane v zařízení a zkusí se znovu */
-const DOCASNA=/zaneprázdněn|dočasn|zkuste to znovu později|vypršel|příliš mnoho|timed out|timeout|too many|temporar|try again|internal error|interní chyb|unavailable|nedostupn/i;
+const DOCASNA=/zaneprázdněn|dočasn|zkuste to znovu|počkejte|vypršel|příliš mnoho|timed out|timeout|too many|temporar|try again|internal error|interní chyb|service error|server error|chyb[aěu] serveru|chyba služby|unavailable|nedostupn/i;
 const hlaska=t=>String(t).replace(/^Chybí osobní klíč.*/,'Chybí přístupový klíč. Otevřete aplikaci přes svůj osobní odkaz.').replace(/^Neplatný odkaz.*/,'Odkaz není platný. Vyžádejte si nový u správce výkazů.').replace(/Přepsat ho může jen on nebo Patrik\./,'Změnit ho může pouze autor nebo správce výkazů.').replace(/zkus to za chvíli znovu/,'zkuste to za chvíli znovu');
 function api(akce,data){return new Promise((res,rej)=>{
   const d=Object.assign({jako:JAKO},data||{});
