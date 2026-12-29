@@ -1,7 +1,7 @@
 /* ROZUM Finance – přihlašovací stránka uložená v zařízení, aby se aplikace otevřela i bez signálu.
    Žádná data tu nejsou, ta si drží aplikace sama. Při změně souborů zvyš VERZE. */
-const VERZE = 'finance-2026-12-28a', PISMA = 'finance-pisma';
-const SOUBORY = ['./', 'config.js', 'manifest.webmanifest?v=3', 'icon-180.png?v=3', 'icon-192.png?v=3', 'icon-512.png?v=3'];
+const VERZE = 'finance-2026-12-29a', PISMA = 'finance-pisma';
+const SOUBORY = ['./', 'config.js', 'manifest.webmanifest?v=4', 'icon-180.png?v=3', 'icon-192.png?v=3', 'icon-512.png?v=3', 'icon-l-180.png', 'icon-l-192.png', 'icon-l-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERZE).then(c => c.addAll(SOUBORY.map(x => new Request(x, { cache: 'reload' })))).then(() => self.skipWaiting()));
