@@ -2494,7 +2494,10 @@ const ZM=['Týden','2 týdny','Měsíc'],ZST=[['V realizaci','gr'],['Připraveno
 const Q={wv:(()=>{try{return localStorage.getItem('vykazy_wbv')==='m'?'m':'s'}catch{return's'}})(),wb:'',wp:'',wc:false,wm:null,zt:'w',w:'',wf:'z',wz:{},c:'',s:'h',z:-1,hz:-1,hzO:'h',hzY:0,tb:1,d:null,zoom:innerWidth<760?0:1,q:''};
 const sek=document.createElement('section');sek.id='v-pl';sek.className='hide';$('v-hr').after(sek);
 /* kdo ve Výkazech je, ale v harmonogramu ještě nemá žádnou práci, vidí svůj plán pod svým jménem z Výkazů, zatím prázdný */
-const VED=()=>!!PL.vedouci,jaJm=()=>PL.ja||S.kdo||'',kdo=()=>VED()?(Q.c||jaJm()||HLI.find(g=>g[1].length)?.[1][0][0]||''):jaJm(),pr=x=>x;
+/* jméno z listu Lidé → jméno v plánu (stejně jako server: přesně, nebo zkratka typu „Jan N.“) */
+const plJm=n=>{n=String(n||'');if(!n)return'';const J=HLI.flatMap(g=>g[1].map(p=>p[0]));if(J.includes(n))return n;const a=n.split(/\s+/),m=J.filter(j=>{const b=j.split(/\s+/);return b.length===a.length&&b.length>1&&b.every((x,i)=>a[i].toLowerCase().indexOf(x.replace(/\.$/,'').toLowerCase())===0)});return m.length===1?m[0]:''};
+/* vedoucí: plán se řídí přepínačem člověka v záhlaví (jeden přepínač na celou aplikaci) */
+const VED=()=>!!PL.vedouci,jaJm=()=>PL.ja||S.kdo||'',kdo=()=>VED()?(plJm(S.kdo)||S.kdo||''):jaJm(),pr=x=>x;
 const moje=i=>{const t=hDnes(),c=kdo();return HP.some(x=>x.c===c&&x.b>=t&&x.z.includes(i))},tecka=i=>`<i class="qTe" style="--z:${HZ[i].b}"></i>`,ok=v=>v&&v!=='None';
 const termin=z=>ok(z.ter)?hF(hZI(z.ter))+' '+hRk(hZI(z.ter)):'';
 const dlouhy=d=>{const D=hDt(d);return HDL[hW(d)]+' '+D.getUTCDate()+'. '+HM2[D.getUTCMonth()]},den=()=>Q.d??hDnes();
@@ -2519,11 +2522,11 @@ qOkno=x=>{const P_=hPred(x.id),dni=hDny(x),p=pr(x);modal(`<div class="hDe qDe"><
  <div class="hTc qT1">${x.z.length?`<button type="button" class="p" data-x data-qzd="${x.z[0]}">Základní informace o zakázce</button>`:''}<button type="button" class="${x.z.length?'':'tm'}" data-x>Zavřít</button></div></div>`)};
 /* ---------- domovská stránka: oslovení a přehled pro daného člověka ---------- */
 /* oslovení se bere ze sloupce Oslovení v nastavení lidí; když tam není, zůstane jen pozdrav */
-const osloveni=()=>'Vítej'+(PL.osl&&kdo()===jaJm()?', '+PL.osl:'');
+const osloveni=()=>'Vítej'+(PL.osl&&plJ===JAKO&&kdo()===jaJm()?', '+PL.osl:'');
 function vitej(){const c=kdo(),t=hDnes(),ne=t+6-hW(t),L=HP.filter(x=>x.c===c&&x.b>=t).sort((a,b)=>a.a-b.a||b.b-a.b),D=L.filter(x=>x.a<=t&&hPlna(x)),d0=D[0]||L.find(x=>x.a<=t),dal=L.find(x=>x.a>t&&hPlna(x)&&x!==d0);
  let dni=0;const ZT=new Set();for(let d=t;d<=ne;d++){const X=L.filter(x=>x.a<=d&&x.b>=d&&hPlna(x));if(X.length&&!hVol(d)){dni++;X.forEach(x=>hZn(x).forEach(n=>ZT.add(n)))}}
  const U=D.flatMap(x=>pr(x).uk),uh=U.filter(u=>u[1]).length;
- return`<div class="qVi"><p>${dlouhy(t)[0].toUpperCase()+dlouhy(t).slice(1)} ${hRk(t)}${d0?`. V plánu je ${esc(d0.n)}${d0.z.length?' na zakázce '+hZn(d0).map(esc).join(' a '):''}.`:hVol(t)?'. Dnes je volno.':'. Na dnešek není nic naplánováno.'}</p>${VED()?`<label class="hVy nGl"><span>Náhled za: ${esc(c)}</span>${nik('sip',17)}<select id="qKdo" aria-label="Čí plán">${HLI.map(([g,P_])=>`<optgroup label="${g}">${P_.map(([j])=>`<option${j===c?' selected':''}>${esc(j)}</option>`).join('')}</optgroup>`).join('')}</select></label>`:''}</div>
+ return`<div class="qVi"><p>${dlouhy(t)[0].toUpperCase()+dlouhy(t).slice(1)} ${hRk(t)}${d0?`. V plánu je ${esc(d0.n)}${d0.z.length?' na zakázce '+hZn(d0).map(esc).join(' a '):''}.`:hVol(t)?'. Dnes je volno.':'. Na dnešek není nic naplánováno.'}</p></div>
  <div class="qDl"><button type="button" class="qDz" data-qsk="qDen"><small>Dnes</small><b>${d0?esc(d0.n):hVol(t)?'Volno':'Bez plánu'}</b><span>${d0?[hZn(d0).map(esc).join(' + '),d0.t&&esc(d0.t)].filter(Boolean).join(' · ')||HST[d0.s][0]:'Nic naplánováno'}</span></button>
  <button type="button" class="qDz" data-qsk="qMp"><small>Tento týden</small><b>${dni?hSl(dni,'den v plánu','dny v plánu','dní v plánu'):'Nic v plánu'}</b><span>${[...ZT].join(', ')||'do neděle '+hF(ne)}</span></button>
  <button type="button" class="qDz" data-qsk="qDen"><small>Úkoly na dnes</small><b data-qus>${U.length?`${uh} z ${U.length} hotovo`:'Žádné úkoly'}</b><span class="qPb"><i data-qub style="width:${U.length?uh/U.length*100:0}%"></i></span></button>
@@ -2690,7 +2693,6 @@ sek.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if(e.targe
 document.addEventListener('click',e=>{if(S.tab!=='pl')return;let b;if((b=e.target.closest('#modal [data-qfo]')))return plFoto(b);if((b=e.target.closest('#modal [data-qzd]')))setTimeout(()=>naZak(+b.dataset.qzd),60)});
 sek.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.qZr[role=button]')){e.preventDefault();naZak(+e.target.dataset.qz)}});
 sek.addEventListener('input',e=>{if(e.target.id==='qHle'){Q.q=e.target.value;$('qSz').innerHTML=seznamT()}});
-sek.addEventListener('change',e=>{if(e.target.id==='qKdo'){Q.c=e.target.value;Q.d=null;nPo();kr()}});
 {let w=innerWidth,h=innerHeight;addEventListener('resize',()=>{if(S.tab==='pl'&&(innerWidth!==w||Q.hz>=0&&innerHeight!==h)){w=innerWidth;h=innerHeight;kr()}})}
 /* ---------- zapojení do hlavní nabídky: Harmonogram a Zakázky vedle Stazky a Hromad ---------- */
 const dok=$('nDok');/* Nástěnka je hlavní pracovní plocha, proto je dole v panelu vedle výkazů; v seznamu zůstávají Zakázky s informacemi a harmonogramem */
@@ -2708,9 +2710,10 @@ function plVem(r){const zx=HZ[Q.z]?.x,hx=HZ[Q.hz]?.x;Object.assign(PL,{kdy:r.kdy
  HLI.length=0;for(const g of['Stavba','Les','Externisté'])HLI.push([g,G[g]]);if(G['Ostatní'].length)HLI.push(['Ostatní',G['Ostatní']]);HTE.length=0;for(const g in GT)HTE.push([g,GT[g]]);
  const N={};HP=(r.prace||[]).filter(d=>d.a).map((d,i)=>{N[d.id]=i+1;const a=hZI(d.a);return{id:i+1,d:d.id,n:d.n||'',a,b:Math.max(a,hZI(d.b||d.a)),c:d.c||'',t:d.t||'',z:(d.z||[]).map(x=>ZX[x]).filter(x=>x!=null),s:HST[d.s]?d.s:'p',k:HKA.some(q=>q[0]===d.k)?d.k:'-',u:0,po:d.po||'',md:d.md||'',uk:d.uk||[],fot:d.fot||[],...(d.pk?{pk:1}:{})}});
  HDEP=[];for(const d of r.prace||[])for(const q of d.nv||[])if(N[d.id]&&N[q])HDEP.push([N[d.id],N[q]]);HID=HP.length+1;HZAS=[];
- Q.z=zx!=null&&ZX[zx]!=null?ZX[zx]:-1;Q.hz=hx!=null&&ZX[hx]!=null?ZX[hx]:-1;if(Q.c&&HSK[Q.c]==null&&Q.c!==S.kdo)Q.c=''}
-let plB=0,plT=0;
-function plNacti(sila){if(plB||!sila&&Date.now()-plT<9e4)return;plB=1;api('plan',{jako:JAKO}).then(r=>{plT=Date.now();PL.chyba='';plVem(r);pfUklid();try{localStorage.setItem(PKEY,JSON.stringify(r))}catch(e){}},e=>{PL.chyba=String(e&&e.message||e||'Plán se nepodařilo načíst.')}).finally(()=>{plB=0;if(S.tab==='pl'&&!$('modal').classList.contains('on')){nPo();kr()}})}
+ Q.z=zx!=null&&ZX[zx]!=null?ZX[zx]:-1;Q.hz=hx!=null&&ZX[hx]!=null?ZX[hx]:-1}
+let plB=0,plT=0,plJ='';
+function plNacti(sila){if(plB||!sila&&plJ===JAKO&&Date.now()-plT<9e4)return;plB=1;const jk=JAKO;api('plan',{jako:jk}).then(r=>{if(jk!==JAKO)return;plT=Date.now();plJ=jk;PL.chyba='';plVem(r);pfUklid();if(!jk)try{localStorage.setItem(PKEY,JSON.stringify(r))}catch(e){}},e=>{PL.chyba=String(e&&e.message||e||'Plán se nepodařilo načíst.')}).finally(()=>{plB=0;if(jk!==JAKO)return plNacti(1);if(S.tab==='pl'&&!$('modal').classList.contains('on')){nPo();kr()}})}
+$('kdo').addEventListener('change',()=>{Q.d=null;plNacti(1)});
 /* V plánu je jen malý náhled. Celá fotka se dočte hned, jak je náhled na obrazovce, a zůstane v telefonu, takže je vidět i bez signálu. Fotky prací, které už v plánu nejsou, se z telefonu smažou. */
 const PFO={},PFC={},PFX={},PFQ=[];let PFB=0,PFU=0;
 const pfS=(f,z)=>new Promise(a=>{try{const o=indexedDB.open('rozum-vykazy-fotky',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=()=>a();o.onsuccess=()=>{const d=o.result;try{const x=d.transaction('f',z?'readwrite':'readonly'),r=f(x.objectStore('f'));x.oncomplete=()=>{d.close();a(r?.result)};x.onabort=()=>{d.close();a()}}catch(e){d.close();a()}}}catch(e){a()}});
