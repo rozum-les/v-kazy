@@ -383,8 +383,9 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 .nov header{position:static;background:none;color:var(--ink);padding:calc(12px + var(--sat)) 16px 0;max-width:680px;margin:0 auto}
 .nov header h1.logo svg{width:clamp(186px,55vw,262px);margin:0}.nov header h1.logo svg path:not([fill="#d32f2f"]){fill:var(--ink)}.nov header h1.logo svg [fill="#d32f2f"]{fill:var(--red)}.nov header h1.logo svg [fill="#8f8c84"]{opacity:.66}
 .nov header select#kdo{flex:0 1 auto;width:auto;max-width:none;min-width:0;min-height:38px;text-overflow:ellipsis;border:0;border-radius:20px;background-color:light-dark(#0000000f,#ffffff1a);color:var(--ink);font-size:15px;font-weight:500;padding:6px 29px 6px 13px;background-position:right 11px center}.nov header select option{color:#111;background:#fff}
-/* telefon, vedoucí: přepínač člověka je pod logem, aby se vešlo celé jméno */
-@media(max-width:599.98px){.nov header.maKdo{flex-wrap:wrap;row-gap:8px}.nov header.maKdo h1.logo{flex:1 0 100%}.nov header.maKdo #kdoJm{display:none}.nov header.maKdo select#kdo{margin-left:0;margin-right:auto;max-width:100%}.nov header.maKdo+.nTit{padding-top:8px}}
+/* telefon, vedoucí: přepínač člověka je v jednom řádku s nadpisem stránky, vpravo; řádek je hned pod logem */
+.nov .nTit select#kdo{order:5;flex:0 1 auto;width:auto;max-width:none;min-width:84px;min-height:38px;margin:0;text-overflow:ellipsis;border:0;border-radius:999px;background-color:light-dark(#0000000f,#ffffff1a);color:var(--ink);font-size:15px;font-weight:500;padding:6px 29px 6px 13px;background-position:right 11px center}.nov .nTit select#kdo option{color:#111;background:#fff}
+.nov .nTit.maKdo{padding-top:6px;flex-wrap:wrap;row-gap:6px}.nov .nTit.maKdo h2{flex:1 1 0;min-width:min-content}.nov .nTit.maKdo #nMe{order:9;margin-left:auto}
 .nov #kdoJm{color:var(--ink);font-size:15px}.nov #kdoJm small{color:var(--mut)}
 .nTit{max-width:680px;margin:0 auto;padding:16px 16px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}.nPr .nTit{padding-bottom:12px}.nPr .nTit h2{line-height:32px}.nTit h2{font:600 22px/1.2 var(--fn);margin:0}
 #nHor{position:fixed;z-index:7;top:0;left:0;right:0;height:calc(46px + var(--sat));padding-top:var(--sat);display:grid;place-items:center;pointer-events:none;border-bottom:.5px solid transparent;transition:background .2s}#nHor b{font:600 17px var(--fn);opacity:0;transform:translateY(6px);transition:.2s}#nHor.je{background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border-color:light-dark(#00000014,#ffffff14)}#nHor.je b{opacity:1;transform:none}
@@ -1889,12 +1890,15 @@ function iKopie(){if(!INI||JAKO||S.kdo!==INI.ja.j)return;const ja=INI.ja.j,V=new
   INI.vp=vp;INI.vs=vs;if(!JA.ext&&DB.st.open[ja])INI.st=Object.assign({},INI.st,{otevrene:DB.st.open[ja].list.filter(x=>!DIRTY.has(x.id)),podpisy:Object.assign({},PODPISY)});iPis(INI)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)iKopie()});
 /* seznamy a práva */
+/* přepínač člověka (jen vedoucí): na telefonu v řádku s nadpisem stránky, na širší obrazovce vedle loga */
+const KDO_MQ=matchMedia('(max-width:599.98px)');function kdoMisto(){const k=$('kdo'),t=document.querySelector('.nTit'),h=document.querySelector('header');if(!k||!t||!h)return;const m=KDO_MQ.matches&&!k.classList.contains('hide');if(m){if(k.parentNode!==t)t.append(k)}else if(k.parentNode!==h)h.append(k);t.classList.toggle('maKdo',m)}
+KDO_MQ.addEventListener('change',kdoMisto);
 function dejSeznamy(d){JA=d.ja;ST_TAB=(d.umi||[]).includes('stTab');VYK2=(d.umi||[]).includes('vykon2');if(!JA0)JA0=JA.j;S.kdo=JA.j;
     STROJE=d.stroje.map(x=>x.s===x.n?x.s:[x.s,x.n]);VS_STROJE=d.stroje.filter(x=>x.vs).map(x=>x.s===x.n?x.s:[x.s,x.n]);
     PREDVOLBA={};VOZ=new Set();d.stroje.forEach(x=>{if(x.mj)PREDVOLBA[x.s]=x.mj;if(x.voz)VOZ.add(x.s)});
     ZAK=(d.zakazky||[]).slice();KLI=d.klienti||[];ZDROJE=d.zdroje||[];if(Array.isArray(d.jednotky)&&d.jednotky.length)JEDN=d.jednotky;DRIVE=d.drive||DRIVE;ZAK_KLI=Object.assign({},d.zakKli);if(d.stroje.some(q=>jeDilna(q.s))){if(!ZAK.some(z=>bez(z)===bez(DILNA.zak)))ZAK.push(DILNA.zak);if(!ZAK_KLI[DILNA.zak])ZAK_KLI[DILNA.zak]=DILNA.kli}VS2=!!d.radkyVS;VZOR=d.vzorVS||null;
     $('kdoJm').innerHTML=JA.vedouci&&d.lide&&d.lide.length>1?'':`${esc(JA.j)}${JA.kod?'<small>'+esc(JA.kod)+'</small>':''}`;
-    if(JA.vedouci&&d.lide&&d.lide.length>1){$('kdo').classList.remove('hide');document.querySelector('header').classList.add('maKdo');$('kdo').innerHTML=d.lide.map(l=>`<option value="${esc(l.j)}"${l.j===JA.j?' selected':''}>${esc(l.j)}${l.kod?' · '+esc(l.kod):''}</option>`).join('')}
+    if(JA.vedouci&&d.lide&&d.lide.length>1){$('kdo').classList.remove('hide');kdoMisto();$('kdo').innerHTML=d.lide.map(l=>`<option value="${esc(l.j)}"${l.j===JA.j?' selected':''}>${esc(l.j)}${l.kod?' · '+esc(l.kod):''}</option>`).join('')}
     /* externista: bez stazek a hromad (sloupec Externista v listu Lidé) */document.documentElement.classList.toggle('ext',!!JA.ext)}
 /* rozpracované stazky ze serveru a novější podoby z tohoto zařízení */
 function dejStazky(d,akt){const list=(d.st.otevrene||[]).slice();DIRTY.clear();
