@@ -1,6 +1,6 @@
 /* Výkazy ROZUM – aplikace uložená v telefonu, aby se otevřela i bez signálu.
    Při každé změně aplikace zvyš VERZE, telefony si pak stáhnou novou verzi. */
-const VERZE = 'vykazy-2026-12-31f';
+const VERZE = 'vykazy-2026-12-31g';
 const PISMA = 'rozumak-pisma-1';
 const SOUBORY = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-l-180.png', 'icon-l-192.png', 'icon-l-512.png'];
 
