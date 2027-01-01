@@ -9,10 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#efeeeb" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest?v=3">
-<!-- ikona na ploše: světlá, při tmavém režimu telefonu tmavá; vybere se ve chvíli přidání na plochu -->
-<link rel="apple-touch-icon" id="ikApp" href="icon-l-180.png">
+<!-- ikona na ploše: vždy světlá (Patrik 1. 1. 2027) -->
+<link rel="apple-touch-icon" id="ikApp" href="icon-l-180.png?v=4">
 <link rel="icon" href="icon-l-192.png">
-<script>if(matchMedia("(prefers-color-scheme:dark)").matches)document.getElementById("ikApp").href="icon-180.png?v=2"</script>
 <script src="config.js"></script>
 <title>ROZUMÁK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2123,7 +2122,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2027-01-01c';let nvKdy=0;const nvJdi=zm=>oknoVerze({zmeny:zm,ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2027-01-01d';let nvKdy=0;const nvJdi=zm=>oknoVerze({zmeny:zm,ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1())&&!HR_PISE(),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
