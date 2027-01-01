@@ -464,7 +464,7 @@ canvas.pad{width:100%;height:240px;border:2px dashed var(--line);border-radius:2
 @media(prefers-reduced-motion:reduce){.nov *{transition:none!important}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nov{--sk:var(--card)}}
 #dnInfo:empty{display:none}
-#verze{display:none}
+#verze{display:none}#verze:not(:empty){display:block;text-align:center;font-size:12.5px;color:var(--mut);opacity:.8}
 @media(max-width:380px){.nov .bar .btn{font-size:16px;padding-left:8px;padding-right:8px}.nov .btn.sec#novy{padding:0 14px}}
 /* Jednotné zaoblení, stejné pravidlo jako v RCM: bloky 28, vnitřní a víceřádkové 18, okna 30, všechno jednořádkové (pole, výběry, tlačítka, přepínače) je pilulka */
 .nov{--R:28px;--Ri:18px}
@@ -1967,7 +1967,7 @@ function nasad(d){INI=d;dejSeznamy(d);DB={vp:{},vs:Object.assign({},d.vs),st:{op
     Object.keys(d.vp||{}).forEach(k=>DB.vp[S.kdo+'|'+k]=d.vp[k]);(d.nactenoVP||[]).forEach(m=>NACTENO.add('vp|'+m));(d.nacteno||[]).forEach(k=>NACTENO.add(k));zFronty();dejStazky(d);
     const sts=x=>Array.isArray(x)?x[0]:x;
     S.vpStroj=JA.vychozi||sts(STROJE[0]||'');S.vsStroj=JA.vychozi&&VS_STROJE.some(v=>sts(v)===JA.vychozi)?JA.vychozi:sts(VS_STROJE[0]||'');
-    $('verze').textContent='';$('datum').value=d.dnes||dnes();$('datum').max=d.dnes||dnes();S.mes=$('datum').value.slice(0,7);
+    /* vedoucí vidí dole pod výkazem, jaký kód běží na serveru (kontrola po nasazení); ostatní nic */$('verze').textContent=JA.vedouci&&d.verze?'Kód na serveru: '+d.verze:'';$('datum').value=d.dnes||dnes();$('datum').max=d.dnes||dnes();S.mes=$('datum').value.slice(0,7);
     DATUM0=$('datum').value;nacti();prepni(S.tab);$('nacitani').classList.add('hide');ukazStav();otevriRozpracovany();obnovKoncept().then(()=>{if(S.tab==='zapis')kresli()});
     if(FRONTA.length||ST_CEKA)odeslatFrontu()}
 /* nové údaje do už otevřené aplikace: potichu, jen co se opravdu změnilo */
@@ -2133,7 +2133,7 @@ const z=document.createElement('div');z.id='nvz';z.setAttribute('role','alertdia
 for(const e of document.body.children)e.inert=true;document.documentElement.style.overflow='hidden';document.head.append(s);document.body.append(z);const b=z.querySelector('button');z.tabIndex=-1;z.style.outline='none';z.focus({preventScroll:true});z.onkeydown=e=>{if(e.key==='Enter'&&e.target===z)b.click()};
 b.onclick=async()=>{b.disabled=true;b.innerHTML='<i></i>Načítám…';try{await o.pred?.()}catch(e){}o.hotovo?o.hotovo(()=>{z.remove();s.remove();document.documentElement.style.overflow='';for(const e of document.body.children)e.inert=false;NV=null}):location.reload()}};NV=setInterval(zk,3000);zk()}
 /* na novou verzi se aplikace ptá při otevření, při návratu do ní a pak každých 5 minut */
-const N_V='vykazy-2027-01-02b';let nvKdy=0;const nvJdi=zm=>oknoVerze({zmeny:zm,ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
+const N_V='vykazy-2027-01-02c';let nvKdy=0;const nvJdi=zm=>oknoVerze({zmeny:zm,ikona:'icon-192.png',text:'Pro pokračování ji prosím načtěte. Uložené i rozepsané zápisy zůstanou.',
   volno:()=>!UKLADAM&&!odesilam&&!stBezi&&!!JA.j&&$('nacitani').classList.contains('hide')&&!$('modal').classList.contains('on')&&!(S.k==='ST'&&nRad1())&&!HR_PISE(),
   pred:async()=>{sberVS();if(S.k==='ST')stZaloha();ulozKoncept();await new Promise(r=>setTimeout(r,750))},hotovo:window.MOCK_API?z=>z():null});
 async function nvHlidej(){if(window.MOCK_API||NV||document.hidden||navigator.onLine===false||Date.now()-nvKdy<5*6e4)return;nvKdy=Date.now();
